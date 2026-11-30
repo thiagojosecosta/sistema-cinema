@@ -1,0 +1,68 @@
+package com.mycompany.cinemasistema.modelo;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+public class Sessao {
+
+    private int id;
+    private Filme filme;
+    private Sala sala;
+    private LocalDateTime dataHora;
+    private BigDecimal preco;
+
+    public Sessao() {
+    }
+
+    public Sessao(Filme filme, Sala sala, LocalDateTime dataHora, BigDecimal preco) {
+        this.filme = filme;
+        this.sala = sala;
+        this.dataHora = dataHora;
+        this.preco = preco;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public Filme getFilme() {
+        return filme;
+    }
+
+    public void setFilme(Filme filme) {
+        this.filme = filme;
+    }
+
+    public Sala getSala() {
+        return sala;
+    }
+
+    public void setSala(Sala sala) {
+        this.sala = sala;
+    }
+
+    public LocalDateTime getDataHora() {
+        return dataHora;
+    }
+
+    public void setDataHora(LocalDateTime dataHora) {
+        this.dataHora = dataHora;
+    }
+
+    public BigDecimal getPreco() {
+        return preco;
+    }
+
+    public void setPreco(BigDecimal preco) {
+        this.preco = preco;
+    }
+
+    @Override
+    public String toString() {
+        return filme.getTitulo() + " - " + sala + " - " + dataHora;
+    }
+}
