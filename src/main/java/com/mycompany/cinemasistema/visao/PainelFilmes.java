@@ -120,7 +120,7 @@ public class PainelFilmes extends javax.swing.JPanel implements Painel {
         setLayout(new java.awt.BorderLayout(0, 16));
 
         painelTopo.setLayout(new java.awt.BorderLayout(0, 16));
-        painelCabecalho.setLayout(new java.awt.BorderLayout(0, 0));
+        painelCabecalho.setLayout(new java.awt.BorderLayout(16, 0));
         painelTextos.setLayout(new javax.swing.BoxLayout(painelTextos, javax.swing.BoxLayout.Y_AXIS));
         rotuloTitulo.setText("Filmes");
         painelTextos.add(rotuloTitulo);
@@ -128,7 +128,7 @@ public class PainelFilmes extends javax.swing.JPanel implements Painel {
         rotuloResumo.setText(" ");
         painelTextos.add(rotuloResumo);
 
-        painelCabecalho.add(painelTextos, java.awt.BorderLayout.WEST);
+        painelCabecalho.add(painelTextos, java.awt.BorderLayout.CENTER);
 
         painelBotaoNovo.setLayout(new java.awt.GridBagLayout());
         botaoNovo.setText("+ Novo filme");

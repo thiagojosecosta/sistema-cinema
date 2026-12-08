@@ -75,8 +75,8 @@ public class PainelInicio extends JPanel implements Painel {
         JPanel areaPrincipal = new JPanel(new GridBagLayout());
         areaPrincipal.add(novaVenda);
 
-        JPanel cabecalho = new JPanel(new BorderLayout());
-        cabecalho.add(textos, BorderLayout.WEST);
+        JPanel cabecalho = new JPanel(new BorderLayout(16, 0));
+        cabecalho.add(textos, BorderLayout.CENTER);
         cabecalho.add(areaPrincipal, BorderLayout.EAST);
 
         JPanel cartoes = new JPanel(new GridLayout(1, 4, 16, 0));

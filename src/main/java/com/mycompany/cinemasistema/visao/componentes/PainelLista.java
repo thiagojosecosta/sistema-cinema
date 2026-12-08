@@ -2,6 +2,7 @@
  * Componente visual reaproveitado do projeto sistema-biblioteca, desenvolvido em sala
  * na disciplina de Programação de Computadores III (IFPR Palmas):
  * https://github.com/thiagojosecosta/sistema-biblioteca
+ * Adaptado para o cinema: o título do cabeçalho encolhe com a janela, sem ficar por baixo do botão.
  */
 package com.mycompany.cinemasistema.visao.componentes;
 
@@ -67,8 +68,8 @@ public abstract class PainelLista<T> extends JPanel implements Painel {
         textos.add(Box.createVerticalStrut(2));
         textos.add(resumo);
 
-        JPanel cabecalho = new JPanel(new BorderLayout());
-        cabecalho.add(textos, BorderLayout.WEST);
+        JPanel cabecalho = new JPanel(new BorderLayout(16, 0));
+        cabecalho.add(textos, BorderLayout.CENTER);
         cabecalho.add(areaPrincipal, BorderLayout.EAST);
 
         filtros.add(busca);

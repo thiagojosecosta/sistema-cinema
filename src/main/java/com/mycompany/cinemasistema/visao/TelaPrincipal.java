@@ -16,6 +16,12 @@ import com.mycompany.cinemasistema.visao.componentes.Tema;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Component;
+import javax.swing.BorderFactory;
+import javax.swing.Scrollable;
+import javax.swing.JScrollPane;
+import java.awt.Rectangle;
+import java.awt.KeyboardFocusManager;
+import java.awt.KeyEventDispatcher;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
@@ -112,20 +118,28 @@ public class TelaPrincipal extends JFrame {
             adicionarTela(RELATORIOS, "Relatórios", painelRelatorios, painelRelatorios::atualizar);
         }
 
+        AreaRolavel area = new AreaRolavel();
+        area.add(criarMenuLateral(), BorderLayout.WEST);
+        area.add(conteudo, BorderLayout.CENTER);
+        JScrollPane rolagem = new JScrollPane(area);
+        rolagem.setBorder(BorderFactory.createEmptyBorder());
+        rolagem.getVerticalScrollBar().setUnitIncrement(16);
+        rolagem.getHorizontalScrollBar().setUnitIncrement(16);
+
         JPanel raiz = new JPanel(new BorderLayout());
-        raiz.add(criarMenuLateral(), BorderLayout.WEST);
-        raiz.add(conteudo, BorderLayout.CENTER);
+        raiz.add(rolagem, BorderLayout.CENTER);
         raiz.add(barraStatus, BorderLayout.SOUTH);
         setContentPane(raiz);
 
-        atalho(KeyStroke.getKeyStroke(KeyEvent.VK_F5, 0), "atualizar", this::atualizarComAviso);
+        // F5 vem antes de qualquer componente (tabela, campo de busca...), sempre que esta janela estiver ativa.
+        KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(teclaAtualizar);
         atalho(KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK), "novo",
                 () -> paineis.get(telaAtual).acionarPrincipal());
         atalho(KeyStroke.getKeyStroke(KeyEvent.VK_F, InputEvent.CTRL_DOWN_MASK), "buscar",
                 () -> paineis.get(telaAtual).focarBusca());
 
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setMinimumSize(new Dimension(1100, 680));
+        setMinimumSize(new Dimension(1100, 700));
         setSize(1280, 800);
         setLocationRelativeTo(null);
         mostrar(INICIO);
@@ -160,6 +174,7 @@ public class TelaPrincipal extends JFrame {
         atualizar.addActionListener(e -> atualizarComAviso());
         JToggleButton temaEscuro = new JToggleButton("Tema escuro", Tema.isEscuro());
         temaEscuro.setToolTipText("Alternar entre tema claro e escuro");
+        Tema.destacarQuandoLigado(temaEscuro);
         temaEscuro.addActionListener(e -> {
             Tema.alternar();
             atualizarTudo();
@@ -175,9 +190,9 @@ public class TelaPrincipal extends JFrame {
         rodape.setOpaque(false);
         rodape.setLayout(new BoxLayout(rodape, BoxLayout.Y_AXIS));
         for (AbstractButton botao : new AbstractButton[]{atualizar, temaEscuro}) {
-            estiloMenu(botao);
+            estiloRodape(botao);
             rodape.add(botao);
-            rodape.add(Box.createVerticalStrut(4));
+            rodape.add(Box.createVerticalStrut(6));
         }
         rodape.add(Box.createVerticalStrut(12));
         JPanel quem = new JPanel();
@@ -188,7 +203,10 @@ public class TelaPrincipal extends JFrame {
         quem.add(usuario);
         quem.add(cargo);
         rodape.add(quem);
-        estiloMenu(sair);
+        estiloRodape(sair);
+        // Vermelho ao passar o mouse: avisa que o botão encerra a sessão.
+        sair.putClientProperty(FlatClientProperties.STYLE, "hoverBackground: #DC2626; hoverForeground: #FFFFFF;"
+                + "hoverBorderColor: #DC2626; pressedBackground: #B91C1C; pressedForeground: #FFFFFF");
         rodape.add(sair);
 
         JPanel lateral = new JPanel(new BorderLayout());
@@ -227,6 +245,73 @@ public class TelaPrincipal extends JFrame {
         botao.setAlignmentX(Component.LEFT_ALIGNMENT);
         botao.setFocusable(false);
         botao.setMaximumSize(new Dimension(Integer.MAX_VALUE, botao.getPreferredSize().height + 8));
+    }
+
+    /** F5 atualiza os dados. Fica fora dos atalhos normais para não depender de qual componente está com o foco. */
+    private final KeyEventDispatcher teclaAtualizar = evento -> {
+        if (evento.getID() == KeyEvent.KEY_PRESSED && evento.getKeyCode() == KeyEvent.VK_F5 && isActive()) {
+            atualizarComAviso();
+            return true;
+        }
+        return false;
+    };
+
+    @Override
+    public void dispose() {
+        KeyboardFocusManager.getCurrentKeyboardFocusManager().removeKeyEventDispatcher(teclaAtualizar);
+        super.dispose();
+    }
+
+    /**
+     * Tudo o que fica acima da barra de status. Com a janela maior que o tamanho mínimo, acompanha a
+     * janela (as telas se esticam); com a janela menor, ganha barras de rolagem em vez de espremer os
+     * componentes uns por cima dos outros (alguns gerenciadores de janela ignoram o tamanho mínimo).
+     */
+    private static final class AreaRolavel extends JPanel implements Scrollable {
+
+        private static final Dimension MINIMO = new Dimension(1100, 640);
+
+        AreaRolavel() {
+            super(new BorderLayout());
+        }
+
+        @Override
+        public Dimension getPreferredSize() {
+            return MINIMO;
+        }
+
+        @Override
+        public Dimension getPreferredScrollableViewportSize() {
+            return MINIMO;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return getParent() == null || getParent().getWidth() >= MINIMO.width;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return getParent() == null || getParent().getHeight() >= MINIMO.height;
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(Rectangle visivel, int orientacao, int direcao) {
+            return 16;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(Rectangle visivel, int orientacao, int direcao) {
+            return orientacao == SwingConstants.VERTICAL ? visivel.height : visivel.width;
+        }
+    }
+
+    /** Botões do rodapé do menu: com borda, para não se confundirem com os itens do menu. */
+    private static void estiloRodape(AbstractButton botao) {
+        botao.setHorizontalAlignment(SwingConstants.CENTER);
+        botao.setAlignmentX(Component.LEFT_ALIGNMENT);
+        botao.setFocusable(false);
+        botao.setMaximumSize(new Dimension(Integer.MAX_VALUE, botao.getPreferredSize().height));
     }
 
     private void atalho(KeyStroke tecla, String nome, Runnable acao) {

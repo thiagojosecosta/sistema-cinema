@@ -2,6 +2,8 @@
  * Componente visual reaproveitado do projeto sistema-biblioteca, desenvolvido em sala
  * na disciplina de Programação de Computadores III (IFPR Palmas):
  * https://github.com/thiagojosecosta/sistema-biblioteca
+ * Adaptado para o cinema: todos os botões com a mesma margem do botão destacado (mesma altura);
+ * a escolha do tema é gravada na hora (flush), para valer na próxima vez que o sistema abrir.
  */
 package com.mycompany.cinemasistema.visao.componentes;
 
@@ -38,6 +40,11 @@ public final class Tema {
     public static void alternar() {
         escuro = !escuro;
         PREFERENCIAS.putBoolean("escuro", escuro);
+        try {
+            PREFERENCIAS.flush(); // grava já, sem esperar o Java gravar sozinho mais tarde
+        } catch (java.util.prefs.BackingStoreException e) {
+            // Se não der para gravar, o tema só não fica salvo para a próxima vez.
+        }
         configurar();
         FlatLaf.updateUI();
     }
@@ -55,6 +62,9 @@ public final class Tema {
         }
         UIManager.put("Component.arc", 8);
         UIManager.put("Button.arc", 8);
+        // Mesma margem do botão destacado: assim todos os botões têm a mesma altura.
+        UIManager.put("Button.margin", new java.awt.Insets(6, 14, 6, 14));
+        UIManager.put("ToggleButton.margin", new java.awt.Insets(6, 14, 6, 14));
         UIManager.put("TextComponent.arc", 8);
         UIManager.put("Component.focusWidth", 1);
         UIManager.put("Table.rowHeight", 34);
@@ -81,6 +91,13 @@ public final class Tema {
                 + "hoverBackground: darken($Component.accentColor,8%); pressedBackground: darken($Component.accentColor,15%);"
                 + "disabledBackground: fade($Component.accentColor,40%); disabledText: #FFFFFF;"
                 + "font: bold; margin: 6,14,6,14");
+    }
+
+    /** Botão "Tema escuro": ligado (tema escuro), fica azul como o botão principal; desligado, é um botão comum. */
+    public static void destacarQuandoLigado(javax.swing.JToggleButton botao) {
+        botao.putClientProperty(FlatClientProperties.STYLE,
+                "selectedBackground: $Component.accentColor; selectedForeground: #FFFFFF;"
+                + "pressedBackground: darken($Component.accentColor,15%)");
     }
 
     /** Texto secundário, em cinza. */

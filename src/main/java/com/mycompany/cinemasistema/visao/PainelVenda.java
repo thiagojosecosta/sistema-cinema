@@ -289,7 +289,7 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
         setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 28, 16, 28));
         setLayout(new java.awt.BorderLayout(20, 16));
 
-        painelCabecalho.setLayout(new java.awt.BorderLayout(0, 0));
+        painelCabecalho.setLayout(new java.awt.BorderLayout(16, 0));
         painelTextos.setLayout(new javax.swing.BoxLayout(painelTextos, javax.swing.BoxLayout.Y_AXIS));
         rotuloTitulo.setText("Vender");
         painelTextos.add(rotuloTitulo);
@@ -297,7 +297,7 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
         rotuloSubtitulo.setText("Escolha a sessão e as poltronas, informe o cliente pelo CPF e, se quiser, acrescente a bomboniere.");
         painelTextos.add(rotuloSubtitulo);
 
-        painelCabecalho.add(painelTextos, java.awt.BorderLayout.WEST);
+        painelCabecalho.add(painelTextos, java.awt.BorderLayout.CENTER);
 
         painelBotaoLimpar.setLayout(new java.awt.GridBagLayout());
         botaoLimpar.setText("Limpar venda");
