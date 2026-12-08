@@ -1,0 +1,209 @@
+package com.mycompany.cinemasistema.controle;
+
+import com.mycompany.cinemasistema.modelo.Cliente;
+import com.mycompany.cinemasistema.modelo.Funcionario;
+import com.mycompany.cinemasistema.modelo.Ingresso;
+import com.mycompany.cinemasistema.modelo.ItemBomboniere;
+import com.mycompany.cinemasistema.modelo.Produto;
+import com.mycompany.cinemasistema.modelo.RegraNegocioException;
+import com.mycompany.cinemasistema.modelo.Sessao;
+import com.mycompany.cinemasistema.modelo.Venda;
+import com.mycompany.cinemasistema.dao.SessaoDAO;
+import com.mycompany.cinemasistema.dao.VendaDAO;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * A operação principal do cinema. A venda é montada em etapas, como no balcão:
+ * sessão e poltronas → cliente (CPF) → bomboniere (opcional) → pagamento.
+ * Enquanto não é finalizada, a venda fica só na memória; ao finalizar, tudo é
+ * gravado de uma vez numa transação (VendaDAO.registrar).
+ */
+public class VendaControle {
+
+    private final Funcionario logado;
+    private final VendaDAO vendaDAO = new VendaDAO();
+    private final SessaoDAO sessaoDAO = new SessaoDAO();
+
+    public VendaControle(Funcionario logado) {
+        this.logado = logado;
+    }
+
+    /** Começa uma venda nova, feita pelo funcionário logado. */
+    public Venda iniciarVenda() {
+        return new Venda(null, logado, null);
+    }
+
+    /** Etapa 1: escolhe uma poltrona da sessão. O preço sai da sessão (meia = metade). */
+    public Ingresso adicionarIngresso(Venda venda, Sessao sessao, String poltrona, Ingresso.Tipo tipo) {
+        if (sessao == null) {
+            throw new RegraNegocioException("Escolha a sessão.");
+        }
+        if (!sessao.estaAberta()) {
+            throw new RegraNegocioException("Essa sessão já começou: não é mais possível vender ingressos.");
+        }
+        String lugar = poltrona == null ? "" : poltrona.trim().toUpperCase();
+        if (!sessao.getSala().temPoltrona(lugar)) {
+            throw new RegraNegocioException("A poltrona " + lugar + " não existe na " + sessao.getSala() + ".");
+        }
+        for (Ingresso ingresso : venda.getIngressos()) {
+            if (ingresso.getSessao().getId() == sessao.getId() && ingresso.getPoltrona().equals(lugar)) {
+                throw new RegraNegocioException("A poltrona " + lugar + " já está nesta venda.");
+            }
+        }
+        if (sessaoDAO.poltronasOcupadas(sessao).contains(lugar)) {
+            throw new RegraNegocioException("A poltrona " + lugar + " já foi vendida.");
+        }
+        Ingresso.Tipo tipoIngresso = tipo == null ? Ingresso.Tipo.INTEIRA : tipo;
+        Ingresso ingresso = new Ingresso(sessao, lugar, tipoIngresso, sessao.precoPara(tipoIngresso));
+        venda.adicionarIngresso(ingresso);
+        return ingresso;
+    }
+
+    public void removerIngresso(Venda venda, Ingresso ingresso) {
+        venda.getIngressos().remove(ingresso);
+        venda.setTotal(venda.calcularTotal());
+    }
+
+    /** Etapa 2: o cliente, encontrado pelo CPF (PessoaControle.buscarClientePorCpf). */
+    public void definirCliente(Venda venda, Cliente cliente) {
+        if (cliente == null || cliente.getId() == 0) {
+            throw new RegraNegocioException("Escolha um cliente cadastrado.");
+        }
+        venda.setCliente(cliente);
+    }
+
+    /** Etapa 3 (opcional): Bomboniere. O mesmo produto adicionado de novo soma na quantidade. */
+    public void adicionarItem(Venda venda, Produto produto, int quantidade) {
+        if (produto == null) {
+            throw new RegraNegocioException("Escolha o produto.");
+        }
+        if (quantidade <= 0) {
+            throw new RegraNegocioException("A quantidade precisa ser maior que zero.");
+        }
+        ItemBomboniere existente = null;
+        for (ItemBomboniere item : venda.getItensBomboniere()) {
+            if (item.getProduto().getId() == produto.getId()) {
+                existente = item;
+            }
+        }
+        int total = quantidade + (existente == null ? 0 : existente.getQuantidade());
+        if (total > produto.getEstoque()) {
+            throw new RegraNegocioException("Só há " + produto.getEstoque() + " unidade(s) de “" + produto.getNome() + "”.");
+        }
+        if (existente == null) {
+            venda.adicionarItem(new ItemBomboniere(produto, quantidade, produto.getPreco()));
+        } else {
+            existente.setQuantidade(total);
+            venda.setTotal(venda.calcularTotal());
+        }
+    }
+
+    public void removerItem(Venda venda, ItemBomboniere item) {
+        venda.getItensBomboniere().remove(item);
+        venda.setTotal(venda.calcularTotal());
+    }
+
+    /**
+     * Etapa 4: confere tudo e grava. Regras:
+     * <ul>
+     * <li>precisa de cliente, de pelo menos um ingresso e da forma de pagamento;</li>
+     * <li>as sessões ainda não podem ter começado;</li>
+     * <li>o cliente precisa ter idade para a classificação do filme;</li>
+     * <li>meia-entrada é pessoal: só para estudante ou 60+, e uma por sessão.</li>
+     * </ul>
+     */
+    public void finalizar(Venda venda, Venda.FormaPagamento formaPagamento) {
+        Cliente cliente = venda.getCliente();
+        if (cliente == null) {
+            throw new RegraNegocioException("Informe o cliente pelo CPF.");
+        }
+        if (venda.getIngressos().isEmpty()) {
+            throw new RegraNegocioException("Escolha pelo menos uma poltrona.");
+        }
+        if (formaPagamento == null) {
+            throw new RegraNegocioException("Escolha a forma de pagamento.");
+        }
+        Map<Integer, Integer> meiasPorSessao = new HashMap<>();
+        for (Ingresso ingresso : venda.getIngressos()) {
+            Sessao sessao = ingresso.getSessao();
+            if (!sessao.estaAberta()) {
+                throw new RegraNegocioException("A sessão de " + sessao.getFilme().getTitulo() + " já começou.");
+            }
+            if (!cliente.podeAssistir(sessao.getFilme())) {
+                throw new RegraNegocioException(cliente.getNome() + " tem " + cliente.getIdade() + " anos e “"
+                        + sessao.getFilme().getTitulo() + "” é para " + sessao.getFilme().getClassificacao() + ".");
+            }
+            if (ingresso.getTipo() == Ingresso.Tipo.MEIA) {
+                if (!cliente.temDireitoMeia()) {
+                    throw new RegraNegocioException(cliente.getNome() + " não tem direito a meia-entrada "
+                            + "(só estudantes e pessoas com 60 anos ou mais).");
+                }
+                if (meiasPorSessao.merge(sessao.getId(), 1, Integer::sum) > 1) {
+                    throw new RegraNegocioException("A meia-entrada é pessoal: só uma por cliente em cada sessão.");
+                }
+            }
+        }
+        venda.setFormaPagamento(formaPagamento);
+        venda.setFuncionario(logado);
+        venda.setDataHora(LocalDateTime.now());
+        venda.setSituacao(Venda.Situacao.FINALIZADA);
+        venda.setTotal(venda.calcularTotal());
+        vendaDAO.registrar(venda);
+    }
+
+    public List<Venda> listar() {
+        return vendaDAO.listar();
+    }
+
+    /** Carrega os ingressos e os itens da venda (para a tela de detalhes e o cancelamento). */
+    public void carregarItens(Venda venda) {
+        vendaDAO.carregarItens(venda);
+    }
+
+    /**
+     * Encerramento da operação: cancela a venda, libera as poltronas e devolve os
+     * produtos ao estoque. Só o gerente cancela, e só antes de a sessão começar.
+     */
+    public void cancelar(Venda venda) {
+        logado.exigirGerente("cancelar vendas");
+        if (venda.isCancelada()) {
+            throw new RegraNegocioException("Essa venda já está cancelada.");
+        }
+        vendaDAO.carregarItens(venda);
+        for (Ingresso ingresso : venda.getIngressos()) {
+            if (!ingresso.getSessao().estaAberta()) {
+                throw new RegraNegocioException("A sessão de " + ingresso.getSessao().getFilme().getTitulo()
+                        + " já começou: essa venda não pode mais ser cancelada.");
+            }
+        }
+        vendaDAO.cancelar(venda);
+    }
+
+    // ---------- Relatórios ----------
+
+    /** Para a tela inicial (todos): sessões que ainda vão começar hoje, ingressos e faturamento de hoje. */
+    public Object[] resumoDeHoje() {
+        return vendaDAO.resumoDeHoje();
+    }
+
+    /** Título, ingressos, meias, faturamento. */
+    public List<Object[]> faturamentoPorFilme() {
+        logado.exigirGerente("ver os relatórios");
+        return vendaDAO.faturamentoPorFilme();
+    }
+
+    /** Produto, categoria, quantidade vendida, faturamento, estoque atual. */
+    public List<Object[]> faturamentoBomboniere() {
+        logado.exigirGerente("ver os relatórios");
+        return vendaDAO.faturamentoBomboniere();
+    }
+
+    /** Dia, quantidade de vendas, faturamento. */
+    public List<Object[]> faturamentoDiario() {
+        logado.exigirGerente("ver os relatórios");
+        return vendaDAO.faturamentoDiario();
+    }
+}

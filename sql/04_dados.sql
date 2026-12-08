@@ -10,16 +10,17 @@
 --   Atendente -> matrícula A002, senha atendente123
 SET search_path TO cinema;
 
-INSERT INTO funcionario (nome, cpf, telefone, matricula, senha_hash, turno, cargo) VALUES
-('Mariana Lopes',  '52998224725', '(46) 99901-1001', 'G001', '120000:MGuXb1MKJcIblP639lURPA==:g4LphRpQsRtJPI4xf+3ItN+SCKbFWHbXpl1eQezU5RE=', 'Tarde', 'GERENTE'),
-('Rafael Moreira', '11144477735', '(46) 99901-1002', 'A001', '120000:kFTynQCzRo9vp/ZhdD+bxg==:TnMutcuT+Xk3BTW1OgTeLjD7lTqm4dKiTz/CUA5FN6M=', 'Tarde', 'ATENDENTE'),
-('Juliana Prado',  '39053344705', '(46) 99901-1003', 'A002', '120000:kFTynQCzRo9vp/ZhdD+bxg==:TnMutcuT+Xk3BTW1OgTeLjD7lTqm4dKiTz/CUA5FN6M=', 'Noite', 'ATENDENTE');
+-- Clientes primeiro (ids 1 a 4), depois os funcionários (ids 5 a 7)
+INSERT INTO pessoa (tipo, nome, cpf, telefone, email, data_nascimento, estudante) VALUES
+('CLIENTE', 'Carlos Eduardo Silva', '86288366757', '(46) 98800-2001', 'carlos.silva@email.com', '1990-04-12', FALSE),
+('CLIENTE', 'Ana Beatriz Rocha',    '74682489070', '(46) 98800-2002', 'ana.rocha@email.com', '2005-09-30', TRUE),
+('CLIENTE', 'Pedro Henrique Alves', '15350946056', '(46) 98800-2003', NULL, '2012-01-18', FALSE),
+('CLIENTE', 'Fernanda Kowalski',    '48767846041', '(46) 98800-2004', 'fernanda.k@email.com', '1978-11-05', FALSE);
 
-INSERT INTO cliente (nome, cpf, telefone, data_nascimento, estudante) VALUES
-('Carlos Eduardo Silva', '86288366757', '(46) 98800-2001', '1990-04-12', FALSE),
-('Ana Beatriz Rocha',    '74682489050', '(46) 98800-2002', '2005-09-30', TRUE),
-('Pedro Henrique Alves', '15350946056', '(46) 98800-2003', '2012-01-18', FALSE),
-('Fernanda Kowalski',    '48767846020', '(46) 98800-2004', '1978-11-05', FALSE);
+INSERT INTO pessoa (tipo, nome, cpf, telefone, email, matricula, senha_hash, turno) VALUES
+('GERENTE',   'Mariana Lopes',  '52998224725', '(46) 99901-1001', 'mariana.lopes@cinema.local', 'G001', '120000:MGuXb1MKJcIblP639lURPA==:g4LphRpQsRtJPI4xf+3ItN+SCKbFWHbXpl1eQezU5RE=', 'Tarde'),
+('ATENDENTE', 'Rafael Moreira', '11144477735', '(46) 99901-1002', 'rafael.moreira@cinema.local', 'A001', '120000:kFTynQCzRo9vp/ZhdD+bxg==:TnMutcuT+Xk3BTW1OgTeLjD7lTqm4dKiTz/CUA5FN6M=', 'Tarde'),
+('ATENDENTE', 'Juliana Prado',  '39053344705', '(46) 99901-1003', 'juliana.prado@cinema.local', 'A002', '120000:kFTynQCzRo9vp/ZhdD+bxg==:TnMutcuT+Xk3BTW1OgTeLjD7lTqm4dKiTz/CUA5FN6M=', 'Noite');
 
 INSERT INTO filme (titulo, genero, duracao_minutos, classificacao, sinopse, situacao) VALUES
 ('Rota Estelar',          'Ficção científica', 128, 'DOZE',      'Uma tripulação perdida tenta voltar para casa atravessando um setor desconhecido da galáxia.', 'EM_CARTAZ'),
@@ -64,23 +65,23 @@ INSERT INTO produto (nome, categoria, preco, estoque) VALUES
 -- Vendas. O total começa em 0 e é calculado no fim, a partir dos ingressos e da bomboniere.
 -- Vendas 1 a 10: dos últimos dias (feitas um pouco antes de cada sessão)
 INSERT INTO venda (id_cliente, id_funcionario, data_hora, forma_pagamento) VALUES
-(1, 2, CURRENT_DATE - 5 + TIME '19:00', 'PIX'),             --  1: sessão 7
-(4, 3, CURRENT_DATE - 5 + TIME '19:10', 'DINHEIRO'),        --  2: sessão 7
-(2, 2, CURRENT_DATE - 4 + TIME '14:20', 'CARTAO_DEBITO'),   --  3: sessão 8
-(3, 2, CURRENT_DATE - 4 + TIME '14:30', 'PIX'),             --  4: sessão 8
-(1, 3, CURRENT_DATE - 4 + TIME '19:40', 'CARTAO_CREDITO'),  --  5: sessão 9
-(4, 3, CURRENT_DATE - 3 + TIME '20:30', 'PIX'),             --  6: sessão 10
-(2, 2, CURRENT_DATE - 2 + TIME '17:30', 'PIX'),             --  7: sessão 11
-(1, 2, CURRENT_DATE - 1 + TIME '13:30', 'DINHEIRO'),        --  8: sessão 12
-(4, 3, CURRENT_DATE - 1 + TIME '19:30', 'CARTAO_DEBITO'),   --  9: sessão 13
-(3, 2, CURRENT_DATE - 2 + TIME '17:00', 'PIX');             -- 10: sessão 11 (será cancelada)
+(1, 6, CURRENT_DATE - 5 + TIME '19:00', 'PIX'),             --  1: sessão 7
+(4, 7, CURRENT_DATE - 5 + TIME '19:10', 'DINHEIRO'),        --  2: sessão 7
+(2, 6, CURRENT_DATE - 4 + TIME '14:20', 'CARTAO_DEBITO'),   --  3: sessão 8
+(3, 6, CURRENT_DATE - 4 + TIME '14:30', 'PIX'),             --  4: sessão 8
+(1, 7, CURRENT_DATE - 4 + TIME '19:40', 'CARTAO_CREDITO'),  --  5: sessão 9
+(4, 7, CURRENT_DATE - 3 + TIME '20:30', 'PIX'),             --  6: sessão 10
+(2, 6, CURRENT_DATE - 2 + TIME '17:30', 'PIX'),             --  7: sessão 11
+(1, 6, CURRENT_DATE - 1 + TIME '13:30', 'DINHEIRO'),        --  8: sessão 12
+(4, 7, CURRENT_DATE - 1 + TIME '19:30', 'CARTAO_DEBITO'),   --  9: sessão 13
+(3, 6, CURRENT_DATE - 2 + TIME '17:00', 'PIX');             -- 10: sessão 11 (será cancelada)
 
 -- Vendas 11 a 14: de hoje, para as sessões futuras
 INSERT INTO venda (id_cliente, id_funcionario, forma_pagamento) VALUES
-(1, 2, 'PIX'),            -- 11: sessão 2
-(2, 2, 'CARTAO_DEBITO'),  -- 12: sessão 3
-(4, 3, 'DINHEIRO'),       -- 13: sessão 4
-(3, 3, 'PIX');            -- 14: sessão 1 (será cancelada)
+(1, 6, 'PIX'),            -- 11: sessão 2
+(2, 6, 'CARTAO_DEBITO'),  -- 12: sessão 3
+(4, 7, 'DINHEIRO'),       -- 13: sessão 4
+(3, 7, 'PIX');            -- 14: sessão 1 (será cancelada)
 
 -- Meia-entrada = metade do preço da sessão
 INSERT INTO ingresso (id_venda, id_sessao, poltrona, tipo, preco) VALUES

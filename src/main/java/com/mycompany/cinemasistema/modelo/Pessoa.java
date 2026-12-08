@@ -6,6 +6,7 @@ public abstract class Pessoa {
     private String nome;
     private String cpf;
     private String telefone;
+    private String email;
 
     protected Pessoa() {
     }
@@ -48,7 +49,19 @@ public abstract class Pessoa {
         this.telefone = telefone;
     }
 
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    /** "Cliente", "Atendente" ou "Gerente". */
     public abstract String getTipo();
+
+    /** Os dados que só o tipo dessa pessoa tem, em uma linha (cada subclasse monta o seu). */
+    public abstract String getDetalhes();
 
     @Override
     public String toString() {

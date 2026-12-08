@@ -3,38 +3,22 @@ package com.mycompany.cinemasistema.modelo;
 public class Funcionario extends Pessoa {
 
     /**
-     * Cargo do funcionário no balcão. O cargo define o que ele pode fazer no sistema.
+     * Cargo do funcionário: o gerente pode tudo; o atendente vende e cadastra clientes.
+     * No banco, o cargo fica na coluna tipo da tabela pessoa.
      */
     public enum Cargo {
 
-        ATENDENTE("Atendente", false),
-        GERENTE("Gerente", true);
+        ATENDENTE("Atendente"),
+        GERENTE("Gerente");
 
         private final String descricao;
-        private final boolean gerencia;
 
-        Cargo(String descricao, boolean gerencia) {
+        Cargo(String descricao) {
             this.descricao = descricao;
-            this.gerencia = gerencia;
         }
 
         public String getDescricao() {
             return descricao;
-        }
-
-        /** Só o gerente cancela vendas já finalizadas. */
-        public boolean podeCancelarVenda() {
-            return gerencia;
-        }
-
-        /** Só o gerente vê os relatórios de faturamento. */
-        public boolean podeVerRelatorios() {
-            return gerencia;
-        }
-
-        /** Só o gerente cadastra filmes, salas, sessões, produtos e funcionários. */
-        public boolean podeGerenciarCadastros() {
-            return gerencia;
         }
 
         @Override
@@ -93,5 +77,20 @@ public class Funcionario extends Pessoa {
     @Override
     public String getTipo() {
         return cargo == null ? "Funcionário" : cargo.getDescricao();
+    }
+
+    /**
+     * Barra a ação se o funcionário não for gerente.
+     * Ex.: logado.exigirGerente("cancelar vendas") → "Apenas o gerente pode cancelar vendas."
+     */
+    public void exigirGerente(String acao) {
+        if (cargo != Cargo.GERENTE) {
+            throw new RegraNegocioException("Apenas o gerente pode " + acao + ".");
+        }
+    }
+
+    @Override
+    public String getDetalhes() {
+        return "Matrícula " + matricula + " · Turno da " + (turno == null ? "-" : turno.toLowerCase());
     }
 }

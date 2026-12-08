@@ -1,4 +1,4 @@
 /**
  * Conexão com o banco e um DAO por entidade (JDBC com PreparedStatement).
  */
-package com.mycompany.cinemasistema.persistencia;
+package com.mycompany.cinemasistema.dao;

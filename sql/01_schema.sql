@@ -5,8 +5,14 @@ DROP SCHEMA IF EXISTS cinema CASCADE;
 CREATE SCHEMA cinema;
 SET search_path TO cinema;
 
+-- O usuário do sistema (criado no 00) usa o schema e lê/grava os dados,
+-- mas não pode criar nem apagar tabelas.
+GRANT USAGE ON SCHEMA cinema TO cinema_user;
+ALTER DEFAULT PRIVILEGES IN SCHEMA cinema GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO cinema_user;
+ALTER DEFAULT PRIVILEGES IN SCHEMA cinema GRANT USAGE, SELECT ON SEQUENCES TO cinema_user;
+
 -- Tipos: os mesmos valores dos enums do pacote modelo (Java)
-CREATE TYPE cargo_funcionario AS ENUM ('ATENDENTE', 'GERENTE');
+CREATE TYPE tipo_pessoa       AS ENUM ('CLIENTE', 'ATENDENTE', 'GERENTE');
 CREATE TYPE classificacao     AS ENUM ('LIVRE', 'DEZ', 'DOZE', 'QUATORZE', 'DEZESSEIS', 'DEZOITO');
 CREATE TYPE situacao_filme    AS ENUM ('EM_CARTAZ', 'FORA_DE_CARTAZ');
 CREATE TYPE tipo_ingresso     AS ENUM ('INTEIRA', 'MEIA');
@@ -14,27 +20,27 @@ CREATE TYPE categoria_produto AS ENUM ('COMBO', 'PIPOCA', 'BEBIDA', 'DOCE');
 CREATE TYPE forma_pagamento   AS ENUM ('DINHEIRO', 'PIX', 'CARTAO_DEBITO', 'CARTAO_CREDITO');
 CREATE TYPE situacao_venda    AS ENUM ('FINALIZADA', 'CANCELADA');
 
--- Pessoa é abstrata no Java: vira duas tabelas, uma para cada subclasse concreta.
--- Atendente e Gerente ficam na mesma tabela, separados pela coluna "cargo".
-CREATE TABLE funcionario (
-    id_funcionario SERIAL PRIMARY KEY,
-    nome           VARCHAR(120) NOT NULL,
-    cpf            CHAR(11)     NOT NULL UNIQUE CHECK (cpf ~ '^[0-9]{11}$'),
-    telefone       VARCHAR(20),
-    matricula      VARCHAR(20)  NOT NULL UNIQUE,
-    senha_hash     VARCHAR(200) NOT NULL,
-    turno          VARCHAR(20)  NOT NULL CHECK (turno IN ('Manhã', 'Tarde', 'Noite')),
-    cargo          cargo_funcionario NOT NULL,
-    ativo          BOOLEAN      NOT NULL DEFAULT TRUE
-);
-
-CREATE TABLE cliente (
-    id_cliente      SERIAL PRIMARY KEY,
+-- Hierarquia de pessoas numa tabela só, separada pela coluna "tipo":
+--   CLIENTE             -> Cliente no Java (usa data_nascimento e estudante)
+--   ATENDENTE / GERENTE -> Funcionario no Java, com o cargo (usa matricula, senha_hash e turno)
+-- Os CHECKs garantem que cada tipo tenha os campos dele preenchidos.
+CREATE TABLE pessoa (
+    id_pessoa       SERIAL PRIMARY KEY,
+    tipo            tipo_pessoa  NOT NULL,
     nome            VARCHAR(120) NOT NULL,
     cpf             CHAR(11)     NOT NULL UNIQUE CHECK (cpf ~ '^[0-9]{11}$'),
-    telefone        VARCHAR(20),
-    data_nascimento DATE         NOT NULL CHECK (data_nascimento <= CURRENT_DATE),
-    estudante       BOOLEAN      NOT NULL DEFAULT FALSE
+    telefone        VARCHAR(20)  CHECK (telefone ~ '^\([0-9]{2}\) [0-9]{4,5}-[0-9]{4}$'),
+    email           VARCHAR(120) CHECK (email ~* '^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$'),
+    -- só cliente
+    data_nascimento DATE CHECK (data_nascimento <= CURRENT_DATE),
+    estudante       BOOLEAN,
+    -- só funcionário
+    matricula       VARCHAR(20) UNIQUE,
+    senha_hash      VARCHAR(200),
+    turno           VARCHAR(20) CHECK (turno IN ('Manhã', 'Tarde', 'Noite')),
+    ativo           BOOLEAN NOT NULL DEFAULT TRUE,
+    CHECK (tipo <> 'CLIENTE' OR (data_nascimento IS NOT NULL AND estudante IS NOT NULL AND matricula IS NULL)),
+    CHECK (tipo =  'CLIENTE' OR (matricula IS NOT NULL AND senha_hash IS NOT NULL AND turno IS NOT NULL))
 );
 
 CREATE TABLE filme (
@@ -75,8 +81,8 @@ CREATE TABLE produto (
 
 CREATE TABLE venda (
     id_venda        SERIAL PRIMARY KEY,
-    id_cliente      INT             NOT NULL REFERENCES cliente(id_cliente),
-    id_funcionario  INT             NOT NULL REFERENCES funcionario(id_funcionario),
+    id_cliente      INT             NOT NULL REFERENCES pessoa(id_pessoa),
+    id_funcionario  INT             NOT NULL REFERENCES pessoa(id_pessoa),
     data_hora       TIMESTAMP       NOT NULL DEFAULT now(),
     forma_pagamento forma_pagamento NOT NULL,
     situacao        situacao_venda  NOT NULL DEFAULT 'FINALIZADA',
@@ -110,6 +116,7 @@ CREATE UNIQUE INDEX uq_poltrona_sessao ON ingresso(id_sessao, poltrona) WHERE NO
 
 CREATE INDEX idx_sessao_filme     ON sessao(id_filme);
 CREATE INDEX idx_sessao_sala_data ON sessao(id_sala, data_hora);
+CREATE INDEX idx_pessoa_tipo      ON pessoa(tipo);
 CREATE INDEX idx_venda_cliente    ON venda(id_cliente);
 CREATE INDEX idx_venda_data       ON venda(data_hora);
 CREATE INDEX idx_ingresso_venda   ON ingresso(id_venda);

@@ -1,6 +1,7 @@
 package com.mycompany.cinemasistema.modelo;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 
 public class Sessao {
@@ -59,6 +60,21 @@ public class Sessao {
 
     public void setPreco(BigDecimal preco) {
         this.preco = preco;
+    }
+
+    /** Horário em que a sessão termina (início + duração do filme). */
+    public LocalDateTime getTermino() {
+        return dataHora.plusMinutes(filme.getDuracaoMinutos());
+    }
+
+    /** Ainda dá para vender ingresso: a sessão não começou. */
+    public boolean estaAberta() {
+        return dataHora.isAfter(LocalDateTime.now());
+    }
+
+    /** Preço do ingresso conforme o tipo (meia = metade). */
+    public BigDecimal precoPara(Ingresso.Tipo tipo) {
+        return tipo == Ingresso.Tipo.MEIA ? preco.divide(BigDecimal.valueOf(2), 2, RoundingMode.HALF_UP) : preco;
     }
 
     @Override

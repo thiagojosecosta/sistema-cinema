@@ -2,6 +2,7 @@
  * Componente visual reaproveitado do projeto sistema-biblioteca, desenvolvido em sala
  * na disciplina de Programação de Computadores III (IFPR Palmas):
  * https://github.com/thiagojosecosta/sistema-biblioteca
+ * Adaptado para o cinema: colunas de valor em reais e de data com hora; construtor sem argumentos para o GUI Builder (as colunas entram depois, com configurar); selecionar uma linha pelo código.
  */
 package com.mycompany.cinemasistema.visao.componentes;
 
@@ -15,8 +16,10 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.math.BigDecimal;
 import java.text.Normalizer;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -58,6 +61,14 @@ public class TabelaPadrao<T> extends JTable {
             return new Coluna<>(nome, LocalDate.class, valor, largura, new RenderizadorData());
         }
 
+        public static <T> Coluna<T> moeda(String nome, int largura, Function<T, BigDecimal> valor) {
+            return new Coluna<>(nome, BigDecimal.class, valor, largura, new RenderizadorMoeda());
+        }
+
+        public static <T> Coluna<T> dataHora(String nome, int largura, Function<T, LocalDateTime> valor) {
+            return new Coluna<>(nome, LocalDateTime.class, valor, largura, new RenderizadorDataHora());
+        }
+
         /** Texto com cor conforme o significado (ex.: "Atrasado" em vermelho). */
         public static <T> Coluna<T> situacao(String nome, int largura, Function<T, String> valor,
                 Function<String, Tema.Tom> tom) {
@@ -65,8 +76,8 @@ public class TabelaPadrao<T> extends JTable {
         }
     }
 
-    private final List<Coluna<T>> colunas;
-    private final Function<T, Object> chave;
+    private List<Coluna<T>> colunas = List.of();
+    private Function<T, Object> chave = item -> item;
     private final Modelo modelo = new Modelo();
     private final TableRowSorter<Modelo> ordenador;
     private Function<T, String> textoBusca = item -> "";
@@ -80,23 +91,18 @@ public class TabelaPadrao<T> extends JTable {
      * @param chave identifica a linha (ex.: o id) para manter a seleção depois de atualizar
      */
     public TabelaPadrao(List<Coluna<T>> colunas, Function<T, Object> chave) {
-        this.colunas = List.copyOf(colunas);
-        this.chave = chave;
+        this();
+        configurar(colunas, chave);
+    }
+
+    /** Tabela ainda sem colunas (usada pelo GUI Builder); chame configurar(...) depois do initComponents. */
+    public TabelaPadrao() {
         setModel(modelo);
         ordenador = new TableRowSorter<>(modelo);
         setRowSorter(ordenador);
         setFillsViewportHeight(true);
         setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         getTableHeader().setReorderingAllowed(false);
-
-        for (int i = 0; i < this.colunas.size(); i++) {
-            Coluna<T> coluna = this.colunas.get(i);
-            TableColumn tc = getColumnModel().getColumn(i);
-            tc.setPreferredWidth(coluna.largura());
-            if (coluna.renderizador() != null) {
-                tc.setCellRenderer(coluna.renderizador());
-            }
-        }
 
         addMouseListener(new MouseAdapter() {
             @Override
@@ -108,6 +114,21 @@ public class TabelaPadrao<T> extends JTable {
         });
         atalho(KeyEvent.VK_ENTER, "abrirItem", () -> executar(aoAbrir));
         atalho(KeyEvent.VK_DELETE, "excluirItem", () -> executar(aoExcluir));
+    }
+
+    /** Define as colunas e como identificar cada linha (ex.: pelo id). */
+    public final void configurar(List<Coluna<T>> colunas, Function<T, Object> chave) {
+        this.colunas = List.copyOf(colunas);
+        this.chave = chave;
+        modelo.fireTableStructureChanged();
+        for (int i = 0; i < this.colunas.size(); i++) {
+            Coluna<T> coluna = this.colunas.get(i);
+            TableColumn tc = getColumnModel().getColumn(i);
+            tc.setPreferredWidth(coluna.largura());
+            if (coluna.renderizador() != null) {
+                tc.setCellRenderer(coluna.renderizador());
+            }
+        }
     }
 
     private void atalho(int tecla, String nome, Runnable acao) {
@@ -194,6 +215,17 @@ public class TabelaPadrao<T> extends JTable {
         }
     }
 
+    /** Seleciona (e mostra) a primeira linha visível que atende ao critério. */
+    public void selecionar(Predicate<T> criterio) {
+        for (int linha = 0; linha < getRowCount(); linha++) {
+            if (criterio.test(modelo.dados.get(convertRowIndexToModel(linha)))) {
+                setRowSelectionInterval(linha, linha);
+                scrollRectToVisible(getCellRect(linha, 0, true));
+                return;
+            }
+        }
+    }
+
     public T getSelecionado() {
         int linha = getSelectedRow();
         return linha < 0 ? null : modelo.dados.get(convertRowIndexToModel(linha));
@@ -270,6 +302,30 @@ public class TabelaPadrao<T> extends JTable {
         @Override
         protected void setValue(Object valor) {
             setText(valor instanceof LocalDate data ? Formato.data(data) : "—");
+        }
+    }
+
+    private static final class RenderizadorMoeda extends DefaultTableCellRenderer {
+
+        RenderizadorMoeda() {
+            setHorizontalAlignment(SwingConstants.RIGHT);
+        }
+
+        @Override
+        protected void setValue(Object valor) {
+            setText(valor instanceof BigDecimal numero ? Formato.moeda(numero) : "—");
+        }
+    }
+
+    private static final class RenderizadorDataHora extends DefaultTableCellRenderer {
+
+        RenderizadorDataHora() {
+            setHorizontalAlignment(SwingConstants.CENTER);
+        }
+
+        @Override
+        protected void setValue(Object valor) {
+            setText(valor instanceof LocalDateTime dataHora ? Formato.dataHora(dataHora) : "—");
         }
     }
 

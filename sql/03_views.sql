@@ -33,8 +33,8 @@ SELECT v.id_venda,
        (SELECT COALESCE(sum(ib.quantidade), 0) FROM item_bomboniere ib WHERE ib.id_venda = v.id_venda) AS qtd_itens_bomboniere,
        v.total
 FROM venda v
-JOIN cliente     c  ON c.id_cliente      = v.id_cliente
-JOIN funcionario fu ON fu.id_funcionario = v.id_funcionario;
+JOIN pessoa c  ON c.id_pessoa  = v.id_cliente
+JOIN pessoa fu ON fu.id_pessoa = v.id_funcionario;
 
 -- Relatório do gerente: faturamento de ingressos por filme (só vendas finalizadas)
 CREATE OR REPLACE VIEW vw_faturamento_filme AS

@@ -62,6 +62,16 @@ public class Sala {
         return fileiras * poltronasPorFileira;
     }
 
+    /** A poltrona (ex.: "C7") existe nesta sala? Fileiras de A em diante. */
+    public boolean temPoltrona(String poltrona) {
+        if (poltrona == null || !poltrona.matches("[A-Z][1-9][0-9]?")) {
+            return false;
+        }
+        int fileira = poltrona.charAt(0) - 'A' + 1;
+        int numero = Integer.parseInt(poltrona.substring(1));
+        return fileira <= fileiras && numero <= poltronasPorFileira;
+    }
+
     @Override
     public String toString() {
         return "Sala " + numero + " - " + tipo;

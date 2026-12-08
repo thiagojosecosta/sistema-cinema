@@ -50,6 +50,10 @@ public class ItemBomboniere {
         this.precoUnitario = precoUnitario;
     }
 
+    public BigDecimal getSubtotal() {
+        return precoUnitario.multiply(BigDecimal.valueOf(quantidade));
+    }
+
     @Override
     public String toString() {
         return quantidade + "x " + produto.getNome();

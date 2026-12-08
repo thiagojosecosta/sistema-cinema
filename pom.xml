@@ -11,6 +11,23 @@
         <exec.mainClass>com.mycompany.cinemasistema.aplicacao.CinemaSistema</exec.mainClass>
     </properties>
     <dependencies>
-        <!-- Driver do PostgreSQL, dotenv e FlatLaf entram quando chegarmos no banco e nas telas. -->
+        <!-- Driver JDBC do PostgreSQL -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>42.7.4</version>
+        </dependency>
+        <!-- Lê o usuário e a senha do banco do arquivo .env (fora do Git) -->
+        <dependency>
+            <groupId>io.github.cdimascio</groupId>
+            <artifactId>dotenv-java</artifactId>
+            <version>3.2.0</version>
+        </dependency>
+        <!-- Tema moderno para as telas Swing -->
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>3.5.4</version>
+        </dependency>
     </dependencies>
 </project>

@@ -2,6 +2,7 @@
  * Componente visual reaproveitado do projeto sistema-biblioteca, desenvolvido em sala
  * na disciplina de Programação de Computadores III (IFPR Palmas):
  * https://github.com/thiagojosecosta/sistema-biblioteca
+ * Adaptado para o cinema: construtor sem argumentos, para o GUI Builder do NetBeans.
  */
 package com.mycompany.cinemasistema.visao.componentes;
 
@@ -14,6 +15,10 @@ import javax.swing.event.DocumentListener;
 
 /** Campo de busca com lupa, texto de exemplo e botão para limpar. Filtra enquanto digita. */
 public class CampoBusca extends JTextField {
+
+    public CampoBusca() {
+        this("Buscar");
+    }
 
     public CampoBusca(String dica) {
         super(28);

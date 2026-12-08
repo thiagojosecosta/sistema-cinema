@@ -1,6 +1,8 @@
 package com.mycompany.cinemasistema.modelo;
 
 import java.time.LocalDate;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
 
 public class Cliente extends Pessoa {
 
@@ -35,5 +37,26 @@ public class Cliente extends Pessoa {
     @Override
     public String getTipo() {
         return "Cliente";
+    }
+
+    /** Idade completa hoje. */
+    public int getIdade() {
+        return Period.between(dataNascimento, LocalDate.now()).getYears();
+    }
+
+    /** Meia-entrada: estudantes e pessoas com 60 anos ou mais. */
+    public boolean temDireitoMeia() {
+        return estudante || getIdade() >= 60;
+    }
+
+    /** O cliente tem idade para a classificação indicativa do filme? */
+    public boolean podeAssistir(Filme filme) {
+        return getIdade() >= filme.getClassificacao().getIdadeMinima();
+    }
+
+    @Override
+    public String getDetalhes() {
+        String nascimento = dataNascimento.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        return "Nascimento " + nascimento + " (" + getIdade() + " anos)" + (estudante ? " · Estudante" : "");
     }
 }

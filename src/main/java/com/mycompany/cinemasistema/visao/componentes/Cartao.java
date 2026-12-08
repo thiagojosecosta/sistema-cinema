@@ -2,6 +2,7 @@
  * Componente visual reaproveitado do projeto sistema-biblioteca, desenvolvido em sala
  * na disciplina de Programação de Computadores III (IFPR Palmas):
  * https://github.com/thiagojosecosta/sistema-biblioteca
+ * Adaptado para o cinema: o número pode ser um texto (ex.: valor em reais).
  */
 package com.mycompany.cinemasistema.visao.componentes;
 
@@ -38,6 +39,12 @@ public class Cartao extends JPanel {
     public void setValor(long valor, Tema.Tom tom) {
         numero.setText(String.valueOf(valor));
         numero.setForeground(tom == null ? UIManager.getColor("Label.foreground") : Tema.cor(tom));
+    }
+
+    /** Mostra um texto no lugar do número (ex.: "R$ 236,00"). */
+    public void setTexto(String texto) {
+        numero.setText(texto);
+        numero.setForeground(UIManager.getColor("Label.foreground"));
     }
 
     /** O cartão vira um atalho: clicar leva para a lista correspondente. */

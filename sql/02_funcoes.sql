@@ -73,3 +73,19 @@ END $$;
 
 CREATE TRIGGER trg_venda_situacao BEFORE UPDATE ON venda
 FOR EACH ROW EXECUTE FUNCTION trg_situacao_venda();
+
+-- Na venda, o cliente precisa ser CLIENTE e quem vende precisa ser ATENDENTE ou GERENTE
+-- (as duas colunas apontam para a mesma tabela pessoa).
+CREATE OR REPLACE FUNCTION trg_valida_pessoas_venda() RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pessoa WHERE id_pessoa = NEW.id_cliente AND tipo = 'CLIENTE') THEN
+        RAISE EXCEPTION 'A pessoa % não é um cliente', NEW.id_cliente;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pessoa WHERE id_pessoa = NEW.id_funcionario AND tipo <> 'CLIENTE') THEN
+        RAISE EXCEPTION 'A pessoa % não é um funcionário', NEW.id_funcionario;
+    END IF;
+    RETURN NEW;
+END $$;
+
+CREATE TRIGGER trg_venda_pessoas BEFORE INSERT OR UPDATE OF id_cliente, id_funcionario ON venda
+FOR EACH ROW EXECUTE FUNCTION trg_valida_pessoas_venda();

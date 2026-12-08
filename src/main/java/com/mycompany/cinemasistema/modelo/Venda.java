@@ -142,6 +142,32 @@ public class Venda {
         this.itensBomboniere = itensBomboniere;
     }
 
+    public void adicionarIngresso(Ingresso ingresso) {
+        ingressos.add(ingresso);
+        total = calcularTotal();
+    }
+
+    public void adicionarItem(ItemBomboniere item) {
+        itensBomboniere.add(item);
+        total = calcularTotal();
+    }
+
+    /** Total = soma dos ingressos + soma dos itens da bomboniere. */
+    public BigDecimal calcularTotal() {
+        BigDecimal soma = BigDecimal.ZERO;
+        for (Ingresso ingresso : ingressos) {
+            soma = soma.add(ingresso.getPreco());
+        }
+        for (ItemBomboniere item : itensBomboniere) {
+            soma = soma.add(item.getSubtotal());
+        }
+        return soma;
+    }
+
+    public boolean isCancelada() {
+        return situacao == Situacao.CANCELADA;
+    }
+
     @Override
     public String toString() {
         return "Venda " + id + " - " + cliente;
