@@ -2,8 +2,6 @@ package com.mycompany.cinemasistema.visao;
 
 import com.mycompany.cinemasistema.controle.VendaControle;
 import com.mycompany.cinemasistema.modelo.Funcionario;
-import com.mycompany.cinemasistema.modelo.Ingresso;
-import com.mycompany.cinemasistema.modelo.ItemBomboniere;
 import com.mycompany.cinemasistema.modelo.Venda;
 import com.mycompany.cinemasistema.visao.componentes.Formato;
 import com.mycompany.cinemasistema.visao.componentes.PainelLista;
@@ -13,7 +11,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import javax.swing.JComboBox;
-import javax.swing.JOptionPane;
 
 /**
  * Histórico de vendas e cancelamento, que é o encerramento da operação: libera as poltronas
@@ -58,7 +55,7 @@ public class PainelVendas extends PainelLista<Venda> {
         }));
         adicionarFiltro(filtro);
 
-        Acao detalhes = criarAcao("Ver itens", "Ver os ingressos e a bomboniere da venda (Enter ou duplo clique)", v -> true);
+        Acao detalhes = criarAcao("Ver comprovante", "Ver e reimprimir o comprovante da venda (Enter ou duplo clique)", v -> true);
         detalhes.aoExecutar(this::mostrarItens);
         tabela.aoAbrir(this::mostrarItens);
         if (tela.getLogado().getCargo() == Funcionario.Cargo.GERENTE) {
@@ -82,32 +79,12 @@ public class PainelVendas extends PainelLista<Venda> {
                 + "  ·  " + Formato.plural(canceladas, "cancelada", "canceladas");
     }
 
+    /** Mostra a venda como o comprovante (cupom), com a opção de reimprimir. */
     private void mostrarItens(Venda venda) {
         if (!tela.executar(() -> controle.carregarItens(venda))) {
             return;
         }
-        StringBuilder texto = new StringBuilder("<html><b>Venda nº " + venda.getId() + "</b> · "
-                + Formato.dataHora(venda.getDataHora()) + " · " + venda.getSituacao() + "<br>Cliente: "
-                + venda.getNomeCliente() + "<br>");
-        if (!venda.getIngressos().isEmpty()) {
-            texto.append("<br><b>Ingressos</b><br>");
-        }
-        for (Ingresso ingresso : venda.getIngressos()) {
-            texto.append(ingresso.getSessao().getFilme().getTitulo()).append(" · ")
-                    .append(Formato.diaHora(ingresso.getSessao().getDataHora())).append(" · poltrona ")
-                    .append(ingresso.getPoltrona()).append(" (").append(ingresso.getTipo()).append(") · ")
-                    .append(Formato.moeda(ingresso.getPreco())).append("<br>");
-        }
-        if (!venda.getItensBomboniere().isEmpty()) {
-            texto.append("<br><b>Bomboniere</b><br>");
-            for (ItemBomboniere item : venda.getItensBomboniere()) {
-                texto.append(item.getQuantidade()).append(" x ").append(item.getProduto().getNome()).append(" · ")
-                        .append(Formato.moeda(item.getSubtotal())).append("<br>");
-            }
-        }
-        texto.append("<br><b>Total: ").append(Formato.moeda(venda.getTotal())).append("</b> (")
-                .append(venda.getFormaPagamento()).append(")</html>");
-        JOptionPane.showMessageDialog(tela, texto.toString(), "Itens da venda", JOptionPane.PLAIN_MESSAGE);
+        new DialogoComprovante(tela, venda, "Venda nº " + venda.getId() + " · " + venda.getSituacao()).setVisible(true);
     }
 
     private void cancelar(Venda venda) {

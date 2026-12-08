@@ -36,9 +36,14 @@ FROM venda v
 LEFT JOIN pessoa c ON c.id_pessoa = v.id_cliente
 JOIN pessoa fu ON fu.id_pessoa = v.id_funcionario;
 
--- Relatório do gerente: faturamento de ingressos por filme (só vendas finalizadas)
+-- Relatórios do gerente: as três views têm a coluna "dia" (data da venda), para o
+-- sistema filtrar por período (hoje, últimos 7 dias, este mês...) somando os dias.
+-- Só vendas finalizadas entram.
+
+-- Faturamento de ingressos por filme e dia
 CREATE OR REPLACE VIEW vw_faturamento_filme AS
 SELECT f.titulo,
+       v.data_hora::DATE                                     AS dia,
        count(i.id_ingresso)                                  AS ingressos,
        count(*) FILTER (WHERE i.tipo = 'MEIA')               AS meias,
        COALESCE(sum(i.preco), 0)                             AS faturamento
@@ -46,21 +51,22 @@ FROM filme f
 JOIN sessao   se ON se.id_filme = f.id_filme
 JOIN ingresso i  ON i.id_sessao = se.id_sessao AND NOT i.cancelado
 JOIN venda    v  ON v.id_venda  = i.id_venda   AND v.situacao = 'FINALIZADA'
-GROUP BY f.titulo;
+GROUP BY f.titulo, v.data_hora::DATE;
 
--- Relatório do gerente: faturamento da bomboniere por produto
+-- Faturamento da bomboniere por produto e dia
 CREATE OR REPLACE VIEW vw_faturamento_bomboniere AS
 SELECT p.nome,
        p.categoria,
+       v.data_hora::DATE                      AS dia,
        sum(ib.quantidade)                     AS quantidade,
        sum(ib.quantidade * ib.preco_unitario) AS faturamento,
        p.estoque                              AS estoque_atual
 FROM produto p
 JOIN item_bomboniere ib ON ib.id_produto = p.id_produto
 JOIN venda v            ON v.id_venda    = ib.id_venda AND v.situacao = 'FINALIZADA'
-GROUP BY p.id_produto, p.nome, p.categoria, p.estoque;
+GROUP BY p.id_produto, p.nome, p.categoria, p.estoque, v.data_hora::DATE;
 
--- Relatório do gerente: faturamento por dia (ingressos + bomboniere)
+-- Faturamento por dia (ingressos + bomboniere)
 CREATE OR REPLACE VIEW vw_faturamento_diario AS
 SELECT v.data_hora::DATE AS dia,
        count(*)          AS vendas,

@@ -95,9 +95,14 @@ public final class Tema {
 
     /** Botão "Tema escuro": ligado (tema escuro), fica azul como o botão principal; desligado, é um botão comum. */
     public static void destacarQuandoLigado(javax.swing.JToggleButton botao) {
+        destacarQuandoLigado(botao, "");
+    }
+
+    /** Igual ao de cima, com estilo a mais (ex.: "font: +2; margin: 14,12,14,12"). */
+    public static void destacarQuandoLigado(javax.swing.JToggleButton botao, String estiloExtra) {
         botao.putClientProperty(FlatClientProperties.STYLE,
                 "selectedBackground: $Component.accentColor; selectedForeground: #FFFFFF;"
-                + "pressedBackground: darken($Component.accentColor,15%)");
+                + "pressedBackground: darken($Component.accentColor,15%);" + estiloExtra);
     }
 
     /** Texto secundário, em cinza. */

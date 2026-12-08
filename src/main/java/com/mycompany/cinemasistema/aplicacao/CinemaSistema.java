@@ -19,6 +19,7 @@ import com.mycompany.cinemasistema.visao.TelaLogin;
 import com.mycompany.cinemasistema.visao.TelaPrincipal;
 import com.mycompany.cinemasistema.visao.componentes.Tema;
 import java.util.Arrays;
+import java.math.BigDecimal;
 import java.util.List;
 import javax.swing.SwingUtilities;
 
@@ -143,7 +144,9 @@ public class CinemaSistema {
         Venda vazia = vendas.iniciarVenda();
         esperaErro("venda sem nenhum item", () -> vendas.finalizar(vazia, Venda.FormaPagamento.PIX, false));
         Venda pipoca = vendas.iniciarVenda();
-        vendas.adicionarItem(pipoca, combo, 1);
+        vendas.adicionarItem(pipoca, combo, 2);
+        vendas.diminuirItem(pipoca, combo);
+        confere("botão − da bomboniere tira uma unidade", pipoca.getItensBomboniere().get(0).getQuantidade() == 1);
         vendas.finalizar(pipoca, Venda.FormaPagamento.DINHEIRO, false);
         Venda pipocaGravada = vendas.listar().stream().filter(v -> v.getId() == pipoca.getId()).findFirst().get();
         confere("só bomboniere, sem cliente: gravada", pipoca.getId() > 0 && pipocaGravada.getCliente() == null
@@ -177,16 +180,27 @@ public class CinemaSistema {
         titulo("7. Relatórios");
         VendaControle relatorios = new VendaControle(gerente);
         System.out.println("   Hoje (sessões restantes, ingressos, faturamento): " + Arrays.toString(relatorios.resumoDeHoje()));
-        for (Object[] linha : relatorios.faturamentoPorFilme()) {
+        for (Object[] linha : relatorios.faturamentoPorFilme(VendaControle.Periodo.TUDO)) {
             System.out.println("   " + Arrays.toString(linha));
         }
-        esperaErro("atendente não vê relatórios", () -> new VendaControle(atendente).faturamentoDiario());
+        BigDecimal hoje = soma(relatorios.faturamentoDiario(VendaControle.Periodo.HOJE), 2);
+        BigDecimal mes = soma(relatorios.faturamentoDiario(VendaControle.Periodo.MES), 2);
+        BigDecimal tudo = soma(relatorios.faturamentoDiario(VendaControle.Periodo.TUDO), 2);
+        System.out.println("   Faturamento hoje / mês / tudo: " + hoje + " / " + mes + " / " + tudo);
+        confere("período: hoje <= mês <= tudo", hoje.compareTo(mes) <= 0 && mes.compareTo(tudo) <= 0);
+        confere("vendas canceladas no período", ((Number) relatorios.canceladas(VendaControle.Periodo.HOJE)[0]).intValue() >= 3);
+        esperaErro("atendente não vê relatórios",
+                () -> new VendaControle(atendente).faturamentoDiario(VendaControle.Periodo.TUDO));
 
         System.out.println();
         System.out.println("Resultado: " + passou + " verificações ok, " + falhou + " falharam.");
         if (falhou > 0) {
             System.exit(1);
         }
+    }
+
+    private static BigDecimal soma(List<Object[]> linhas, int coluna) {
+        return linhas.stream().map(l -> (BigDecimal) l[coluna]).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     private static int estoque(Funcionario logado, int idProduto) {

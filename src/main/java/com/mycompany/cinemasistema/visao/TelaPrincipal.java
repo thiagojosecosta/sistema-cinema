@@ -114,7 +114,7 @@ public class TelaPrincipal extends JFrame {
             adicionarTela(SESSOES, "Sessões e salas", painelSessoes, painelSessoes::atualizar);
             PainelBomboniere painelBomboniere = new PainelBomboniere(this, produtoControle);
             adicionarTela(BOMBONIERE, "Bomboniere", painelBomboniere, painelBomboniere::atualizar);
-            PainelRelatorios painelRelatorios = new PainelRelatorios(vendaControle);
+            PainelRelatorios painelRelatorios = new PainelRelatorios(this, vendaControle);
             adicionarTela(RELATORIOS, "Relatórios", painelRelatorios, painelRelatorios::atualizar);
         }
 
@@ -228,19 +228,18 @@ public class TelaPrincipal extends JFrame {
         botao.setToolTipText(rotulo + " (Ctrl+" + numero + ")");
         botao.addActionListener(e -> mostrar(chave));
         estiloMenu(botao);
-        botao.putClientProperty(FlatClientProperties.STYLE, "margin: 8,12,8,12; font: +1");
         grupoMenu.add(botao);
         botoesMenu.put(chave, botao);
         itensMenu.add(botao);
-        itensMenu.add(Box.createVerticalStrut(4));
+        itensMenu.add(Box.createVerticalStrut(6));
 
         atalho(KeyStroke.getKeyStroke(KeyEvent.VK_0 + numero, InputEvent.CTRL_DOWN_MASK), "tela" + numero,
                 () -> mostrar(chave));
     }
 
-    private static void estiloMenu(AbstractButton botao) {
-        botao.putClientProperty(FlatClientProperties.BUTTON_TYPE, FlatClientProperties.BUTTON_TYPE_TOOLBAR_BUTTON);
-        botao.putClientProperty(FlatClientProperties.STYLE, "margin: 6,12,6,12");
+    /** Item do menu: botão com moldura; o da tela aberta fica azul (mesmo padrão do "Tema escuro" ligado). */
+    private static void estiloMenu(JToggleButton botao) {
+        Tema.destacarQuandoLigado(botao, "margin: 8,12,8,12; font: +1");
         botao.setHorizontalAlignment(SwingConstants.LEFT);
         botao.setAlignmentX(Component.LEFT_ALIGNMENT);
         botao.setFocusable(false);

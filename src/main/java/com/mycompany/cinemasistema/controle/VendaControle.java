@@ -11,6 +11,7 @@ import com.mycompany.cinemasistema.modelo.Sessao;
 import com.mycompany.cinemasistema.modelo.Venda;
 import com.mycompany.cinemasistema.dao.SessaoDAO;
 import com.mycompany.cinemasistema.dao.VendaDAO;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -127,6 +128,21 @@ public class VendaControle {
         }
     }
 
+    /** Tira uma unidade do produto da venda; com a última, o item sai da venda. */
+    public void diminuirItem(Venda venda, Produto produto) {
+        for (ItemBomboniere item : venda.getItensBomboniere()) {
+            if (item.getProduto().getId() == produto.getId()) {
+                if (item.getQuantidade() > 1) {
+                    item.setQuantidade(item.getQuantidade() - 1);
+                    venda.setTotal(venda.calcularTotal());
+                } else {
+                    removerItem(venda, item);
+                }
+                return;
+            }
+        }
+    }
+
     public void removerItem(Venda venda, ItemBomboniere item) {
         venda.getItensBomboniere().remove(item);
         venda.setTotal(venda.calcularTotal());
@@ -225,21 +241,65 @@ public class VendaControle {
         return vendaDAO.resumoDeHoje();
     }
 
+    /** Período dos relatórios do gerente, contado a partir de hoje. */
+    public enum Periodo {
+        HOJE("Hoje"),
+        SETE_DIAS("Últimos 7 dias"),
+        MES("Este mês"),
+        TUDO("Todo o período");
+
+        private final String descricao;
+
+        Periodo(String descricao) {
+            this.descricao = descricao;
+        }
+
+        public LocalDate inicio() {
+            LocalDate hoje = LocalDate.now();
+            return switch (this) {
+                case HOJE -> hoje;
+                case SETE_DIAS -> hoje.minusDays(6);
+                case MES -> hoje.withDayOfMonth(1);
+                case TUDO -> LocalDate.of(2000, 1, 1);
+            };
+        }
+
+        public LocalDate fim() {
+            return this == TUDO ? LocalDate.of(2999, 12, 31) : LocalDate.now();
+        }
+
+        @Override
+        public String toString() {
+            return descricao;
+        }
+    }
+
     /** Título, ingressos, meias, faturamento. */
-    public List<Object[]> faturamentoPorFilme() {
+    public List<Object[]> faturamentoPorFilme(Periodo periodo) {
         logado.exigirGerente("ver os relatórios");
-        return vendaDAO.faturamentoPorFilme();
+        return vendaDAO.faturamentoPorFilme(periodo.inicio(), periodo.fim());
     }
 
     /** Produto, categoria, quantidade vendida, faturamento, estoque atual. */
-    public List<Object[]> faturamentoBomboniere() {
+    public List<Object[]> faturamentoBomboniere(Periodo periodo) {
         logado.exigirGerente("ver os relatórios");
-        return vendaDAO.faturamentoBomboniere();
+        return vendaDAO.faturamentoBomboniere(periodo.inicio(), periodo.fim());
     }
 
     /** Dia, quantidade de vendas, faturamento. */
-    public List<Object[]> faturamentoDiario() {
+    public List<Object[]> faturamentoDiario(Periodo periodo) {
         logado.exigirGerente("ver os relatórios");
-        return vendaDAO.faturamentoDiario();
+        return vendaDAO.faturamentoDiario(periodo.inicio(), periodo.fim());
+    }
+
+    /** Quantidade e valor das vendas canceladas no período. */
+    public Object[] canceladas(Periodo periodo) {
+        logado.exigirGerente("ver os relatórios");
+        return vendaDAO.canceladas(periodo.inicio(), periodo.fim());
+    }
+
+    /** Quem está usando o sistema (o relatório impresso mostra quem emitiu). */
+    public Funcionario getLogado() {
+        return logado;
     }
 }

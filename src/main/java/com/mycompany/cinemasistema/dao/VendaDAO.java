@@ -12,6 +12,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -178,7 +179,7 @@ public class VendaDAO {
 
     /** Preenche a venda com os ingressos (e suas sessões) e os itens da bomboniere. */
     public void carregarItens(Venda venda) {
-        String sqlIngressos = "SELECT i.id_ingresso, i.poltrona, i.tipo, i.preco AS preco_ingresso, " + SessaoDAO.COLUNAS
+        String sqlIngressos = "SELECT i.id_ingresso, i.poltrona, i.tipo AS tipo_ingresso, i.preco AS preco_ingresso, " + SessaoDAO.COLUNAS
                 + " FROM ingresso i JOIN " + SessaoDAO.JUNCAO + " ON se.id_sessao = i.id_sessao"
                 + " WHERE i.id_venda = ? ORDER BY i.poltrona";
         String sqlItens = "SELECT ib.id_item, ib.quantidade, ib.preco_unitario, p.id_produto, p.nome, p.categoria, "
@@ -192,7 +193,7 @@ public class VendaDAO {
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         Ingresso ingresso = new Ingresso(SessaoDAO.montar(rs), rs.getString("poltrona"),
-                                Ingresso.Tipo.valueOf(rs.getString("tipo")), rs.getBigDecimal("preco_ingresso"));
+                                Ingresso.Tipo.valueOf(rs.getString("tipo_ingresso")), rs.getBigDecimal("preco_ingresso"));
                         ingresso.setId(rs.getInt("id_ingresso"));
                         venda.getIngressos().add(ingresso);
                     }
@@ -217,22 +218,32 @@ public class VendaDAO {
     // ---------- Relatórios: consultas sobre as views do banco (03_views.sql) ----------
     // Cada linha volta como Object[] na ordem das colunas, pronta para uma JTable.
 
+    // O período vai de "inicio" a "fim" (os dois dias entram); as views têm uma linha por dia.
+
     /** Título, ingressos, meias, faturamento. */
-    public List<Object[]> faturamentoPorFilme() {
-        return consultarRelatorio("SELECT titulo, ingressos, meias, faturamento FROM vw_faturamento_filme "
-                + "ORDER BY faturamento DESC", "o faturamento por filme");
+    public List<Object[]> faturamentoPorFilme(LocalDate inicio, LocalDate fim) {
+        return consultarRelatorio("SELECT titulo, sum(ingressos), sum(meias), sum(faturamento) FROM vw_faturamento_filme "
+                + "WHERE dia BETWEEN ? AND ? GROUP BY titulo ORDER BY 4 DESC", "o faturamento por filme", inicio, fim);
     }
 
     /** Produto, categoria, quantidade vendida, faturamento, estoque atual. */
-    public List<Object[]> faturamentoBomboniere() {
-        return consultarRelatorio("SELECT nome, categoria::text, quantidade, faturamento, estoque_atual "
-                + "FROM vw_faturamento_bomboniere ORDER BY faturamento DESC", "o faturamento da bomboniere");
+    public List<Object[]> faturamentoBomboniere(LocalDate inicio, LocalDate fim) {
+        return consultarRelatorio("SELECT nome, categoria::text, sum(quantidade), sum(faturamento), max(estoque_atual) "
+                + "FROM vw_faturamento_bomboniere WHERE dia BETWEEN ? AND ? GROUP BY nome, categoria ORDER BY 4 DESC",
+                "o faturamento da bomboniere", inicio, fim);
     }
 
     /** Dia, quantidade de vendas, faturamento (do mais recente para o mais antigo). */
-    public List<Object[]> faturamentoDiario() {
-        return consultarRelatorio("SELECT dia, vendas, faturamento FROM vw_faturamento_diario ORDER BY dia DESC",
-                "o faturamento diário");
+    public List<Object[]> faturamentoDiario(LocalDate inicio, LocalDate fim) {
+        return consultarRelatorio("SELECT dia, vendas, faturamento FROM vw_faturamento_diario "
+                + "WHERE dia BETWEEN ? AND ? ORDER BY dia DESC", "o faturamento diário", inicio, fim);
+    }
+
+    /** Quantidade e valor das vendas canceladas no período (pela data da venda). */
+    public Object[] canceladas(LocalDate inicio, LocalDate fim) {
+        return consultarRelatorio("SELECT count(*), COALESCE(sum(total), 0) FROM venda "
+                + "WHERE situacao = 'CANCELADA' AND data_hora::date BETWEEN ? AND ?", "as vendas canceladas", inicio, fim)
+                .get(0);
     }
 
     /**
@@ -250,18 +261,22 @@ public class VendaDAO {
         return linhas.get(0);
     }
 
-    private List<Object[]> consultarRelatorio(String sql, String descricao) {
+    private List<Object[]> consultarRelatorio(String sql, String descricao, LocalDate... datas) {
         List<Object[]> linhas = new ArrayList<>();
         try (Connection conexao = ConexaoBanco.obterConexao();
-                PreparedStatement ps = conexao.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
-            int colunas = rs.getMetaData().getColumnCount();
-            while (rs.next()) {
-                Object[] linha = new Object[colunas];
-                for (int i = 0; i < colunas; i++) {
-                    linha[i] = rs.getObject(i + 1);
+                PreparedStatement ps = conexao.prepareStatement(sql)) {
+            for (int i = 0; i < datas.length; i++) {
+                ps.setDate(i + 1, java.sql.Date.valueOf(datas[i]));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                int colunas = rs.getMetaData().getColumnCount();
+                while (rs.next()) {
+                    Object[] linha = new Object[colunas];
+                    for (int i = 0; i < colunas; i++) {
+                        linha[i] = rs.getObject(i + 1);
+                    }
+                    linhas.add(linha);
                 }
-                linhas.add(linha);
             }
         } catch (SQLException e) {
             throw ConexaoBanco.falha("carregar " + descricao, e);
