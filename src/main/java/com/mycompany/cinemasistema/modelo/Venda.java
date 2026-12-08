@@ -7,12 +7,56 @@ import java.util.List;
 
 public class Venda {
 
+    public enum Situacao {
+
+        FINALIZADA("Finalizada"),
+        CANCELADA("Cancelada");
+
+        private final String descricao;
+
+        Situacao(String descricao) {
+            this.descricao = descricao;
+        }
+
+        public String getDescricao() {
+            return descricao;
+        }
+
+        @Override
+        public String toString() {
+            return descricao;
+        }
+    }
+
+    public enum FormaPagamento {
+
+        DINHEIRO("Dinheiro"),
+        PIX("Pix"),
+        CARTAO_DEBITO("Cartão de débito"),
+        CARTAO_CREDITO("Cartão de crédito");
+
+        private final String descricao;
+
+        FormaPagamento(String descricao) {
+            this.descricao = descricao;
+        }
+
+        public String getDescricao() {
+            return descricao;
+        }
+
+        @Override
+        public String toString() {
+            return descricao;
+        }
+    }
+
     private int id;
     private Cliente cliente;
     private Funcionario funcionario;
     private LocalDateTime dataHora;
     private FormaPagamento formaPagamento;
-    private SituacaoVenda situacao = SituacaoVenda.FINALIZADA;
+    private Situacao situacao = Situacao.FINALIZADA;
     private BigDecimal total = BigDecimal.ZERO;
     private List<Ingresso> ingressos = new ArrayList<>();
     private List<ItemBomboniere> itensBomboniere = new ArrayList<>();
@@ -66,11 +110,11 @@ public class Venda {
         this.formaPagamento = formaPagamento;
     }
 
-    public SituacaoVenda getSituacao() {
+    public Situacao getSituacao() {
         return situacao;
     }
 
-    public void setSituacao(SituacaoVenda situacao) {
+    public void setSituacao(Situacao situacao) {
         this.situacao = situacao;
     }
 

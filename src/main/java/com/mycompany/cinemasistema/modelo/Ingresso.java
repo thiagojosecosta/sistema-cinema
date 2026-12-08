@@ -4,16 +4,37 @@ import java.math.BigDecimal;
 
 public class Ingresso {
 
+    public enum Tipo {
+
+        INTEIRA("Inteira"),
+        MEIA("Meia-entrada");
+
+        private final String descricao;
+
+        Tipo(String descricao) {
+            this.descricao = descricao;
+        }
+
+        public String getDescricao() {
+            return descricao;
+        }
+
+        @Override
+        public String toString() {
+            return descricao;
+        }
+    }
+
     private int id;
     private Sessao sessao;
     private String poltrona;
-    private TipoIngresso tipo;
+    private Tipo tipo;
     private BigDecimal preco;
 
     public Ingresso() {
     }
 
-    public Ingresso(Sessao sessao, String poltrona, TipoIngresso tipo, BigDecimal preco) {
+    public Ingresso(Sessao sessao, String poltrona, Tipo tipo, BigDecimal preco) {
         this.sessao = sessao;
         this.poltrona = poltrona;
         this.tipo = tipo;
@@ -44,11 +65,11 @@ public class Ingresso {
         this.poltrona = poltrona;
     }
 
-    public TipoIngresso getTipo() {
+    public Tipo getTipo() {
         return tipo;
     }
 
-    public void setTipo(TipoIngresso tipo) {
+    public void setTipo(Tipo tipo) {
         this.tipo = tipo;
     }
 
