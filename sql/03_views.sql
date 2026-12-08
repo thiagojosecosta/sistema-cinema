@@ -24,7 +24,7 @@ GROUP BY se.id_sessao, f.titulo, f.classificacao, s.numero, s.tipo, s.fileiras, 
 CREATE OR REPLACE VIEW vw_vendas_detalhado AS
 SELECT v.id_venda,
        v.data_hora,
-       c.nome  AS cliente,
+       COALESCE(c.nome, 'Não identificado') AS cliente,
        c.cpf,
        fu.nome AS funcionario,
        v.forma_pagamento,
@@ -33,7 +33,7 @@ SELECT v.id_venda,
        (SELECT COALESCE(sum(ib.quantidade), 0) FROM item_bomboniere ib WHERE ib.id_venda = v.id_venda) AS qtd_itens_bomboniere,
        v.total
 FROM venda v
-JOIN pessoa c  ON c.id_pessoa  = v.id_cliente
+LEFT JOIN pessoa c ON c.id_pessoa = v.id_cliente
 JOIN pessoa fu ON fu.id_pessoa = v.id_funcionario;
 
 -- Relatório do gerente: faturamento de ingressos por filme (só vendas finalizadas)

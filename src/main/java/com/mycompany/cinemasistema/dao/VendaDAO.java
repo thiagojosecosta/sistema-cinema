@@ -17,12 +17,12 @@ import java.util.List;
 
 public class VendaDAO {
 
-    /** Venda com o cliente e o funcionário (as colunas do funcionário têm apelido para não repetir nome/cpf). */
+    /** Venda com o cliente (LEFT JOIN: pode não ter) e o funcionário (as colunas do funcionário têm apelido para não repetir nome/cpf). */
     private static final String SELECT = "SELECT v.id_venda, v.data_hora, v.forma_pagamento, v.situacao, v.total, "
             + "c.id_pessoa, c.tipo, c.nome, c.cpf, c.telefone, c.email, c.data_nascimento, c.estudante, "
             + "c.matricula, c.senha_hash, c.turno, "
             + "fu.id_pessoa AS fu_id, fu.nome AS fu_nome, fu.matricula AS fu_matricula, fu.tipo AS fu_cargo "
-            + "FROM venda v JOIN pessoa c ON c.id_pessoa = v.id_cliente "
+            + "FROM venda v LEFT JOIN pessoa c ON c.id_pessoa = v.id_cliente "
             + "JOIN pessoa fu ON fu.id_pessoa = v.id_funcionario ";
 
     /**
@@ -58,7 +58,11 @@ public class VendaDAO {
         String sql = "INSERT INTO venda (id_cliente, id_funcionario, data_hora, forma_pagamento, total) "
                 + "VALUES (?, ?, ?, ?::forma_pagamento, ?)";
         try (PreparedStatement ps = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            ps.setInt(1, venda.getCliente().getId());
+            if (venda.getCliente() == null) {
+                ps.setNull(1, java.sql.Types.INTEGER); // venda sem cliente identificado
+            } else {
+                ps.setInt(1, venda.getCliente().getId());
+            }
             ps.setInt(2, venda.getFuncionario().getId());
             ps.setTimestamp(3, Timestamp.valueOf(venda.getDataHora()));
             ps.setString(4, venda.getFormaPagamento().name());
@@ -272,7 +276,9 @@ public class VendaDAO {
         funcionario.setMatricula(rs.getString("fu_matricula"));
         funcionario.setCargo(Funcionario.Cargo.valueOf(rs.getString("fu_cargo")));
 
-        Venda venda = new Venda((Cliente) PessoaDAO.montar(rs), funcionario, rs.getTimestamp("data_hora").toLocalDateTime());
+        rs.getInt("id_pessoa");
+        Cliente cliente = rs.wasNull() ? null : (Cliente) PessoaDAO.montar(rs);
+        Venda venda = new Venda(cliente, funcionario, rs.getTimestamp("data_hora").toLocalDateTime());
         venda.setId(rs.getInt("id_venda"));
         venda.setFormaPagamento(Venda.FormaPagamento.valueOf(rs.getString("forma_pagamento")));
         venda.setSituacao(Venda.Situacao.valueOf(rs.getString("situacao")));

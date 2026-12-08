@@ -86,6 +86,11 @@ public class Venda {
         this.cliente = cliente;
     }
 
+    /** Nome para as telas: a venda pode ser feita sem identificar o cliente. */
+    public String getNomeCliente() {
+        return cliente == null ? "Não identificado" : cliente.getNome();
+    }
+
     public Funcionario getFuncionario() {
         return funcionario;
     }
@@ -170,6 +175,6 @@ public class Venda {
 
     @Override
     public String toString() {
-        return "Venda " + id + " - " + cliente;
+        return "Venda " + id + " - " + getNomeCliente();
     }
 }

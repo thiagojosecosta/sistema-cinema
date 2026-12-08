@@ -81,7 +81,7 @@ CREATE TABLE produto (
 
 CREATE TABLE venda (
     id_venda        SERIAL PRIMARY KEY,
-    id_cliente      INT             NOT NULL REFERENCES pessoa(id_pessoa),
+    id_cliente      INT             REFERENCES pessoa(id_pessoa),  -- vazio: cliente não identificado
     id_funcionario  INT             NOT NULL REFERENCES pessoa(id_pessoa),
     data_hora       TIMESTAMP       NOT NULL DEFAULT now(),
     forma_pagamento forma_pagamento NOT NULL,

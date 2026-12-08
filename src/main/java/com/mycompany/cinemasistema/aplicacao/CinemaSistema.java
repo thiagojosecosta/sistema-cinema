@@ -114,7 +114,7 @@ public class CinemaSistema {
 
         Cliente carlos = pessoasAtendente.buscarClientePorCpf("862.883.667-57");
         vendas.definirCliente(venda, carlos);
-        esperaErro("meia para quem não tem direito", () -> vendas.finalizar(venda, Venda.FormaPagamento.PIX));
+        esperaErro("meia para quem não tem direito", () -> vendas.finalizar(venda, Venda.FormaPagamento.PIX, false));
 
         Cliente ana = pessoasAtendente.buscarClientePorCpf("74682489070");
         vendas.definirCliente(venda, ana);
@@ -125,9 +125,9 @@ public class CinemaSistema {
         vendas.adicionarItem(venda, combo, 1);
         confere("mesmo produto soma a quantidade", venda.getItensBomboniere().size() == 1
                 && venda.getItensBomboniere().get(0).getQuantidade() == 2);
-        esperaErro("sem forma de pagamento", () -> vendas.finalizar(venda, null));
+        esperaErro("sem forma de pagamento", () -> vendas.finalizar(venda, null, false));
 
-        vendas.finalizar(venda, Venda.FormaPagamento.CARTAO_CREDITO);
+        vendas.finalizar(venda, Venda.FormaPagamento.CARTAO_CREDITO, false);
         System.out.println("   Venda " + venda.getId() + ": " + venda.getIngressos() + " + " + venda.getItensBomboniere()
                 + " = R$ " + venda.getTotal());
         confere("venda gravada", venda.getId() > 0);
@@ -137,7 +137,29 @@ public class CinemaSistema {
         Venda menor = vendas.iniciarVenda();
         vendas.adicionarIngresso(menor, terror, "A1", Ingresso.Tipo.INTEIRA);
         vendas.definirCliente(menor, pessoasAtendente.buscarClientePorCpf("15350946056"));
-        esperaErro("classificação indicativa (14 anos, filme 16)", () -> vendas.finalizar(menor, Venda.FormaPagamento.PIX));
+        esperaErro("classificação indicativa (14 anos, filme 16)", () -> vendas.finalizar(menor, Venda.FormaPagamento.PIX, false));
+
+        titulo("5b. Venda sem cliente identificado");
+        Venda vazia = vendas.iniciarVenda();
+        esperaErro("venda sem nenhum item", () -> vendas.finalizar(vazia, Venda.FormaPagamento.PIX, false));
+        Venda pipoca = vendas.iniciarVenda();
+        vendas.adicionarItem(pipoca, combo, 1);
+        vendas.finalizar(pipoca, Venda.FormaPagamento.DINHEIRO, false);
+        Venda pipocaGravada = vendas.listar().stream().filter(v -> v.getId() == pipoca.getId()).findFirst().get();
+        confere("só bomboniere, sem cliente: gravada", pipoca.getId() > 0 && pipocaGravada.getCliente() == null
+                && pipocaGravada.getNomeCliente().equals("Não identificado"));
+        Venda semCpf = vendas.iniciarVenda();
+        vendas.adicionarIngresso(semCpf, terror, "A2", Ingresso.Tipo.MEIA);
+        esperaErro("meia sem cliente identificado", () -> vendas.finalizar(semCpf, Venda.FormaPagamento.PIX, true));
+        vendas.removerIngresso(semCpf, semCpf.getIngressos().get(0));
+        vendas.adicionarIngresso(semCpf, terror, "A2", Ingresso.Tipo.INTEIRA);
+        confere("filme 16 sem cliente pede conferir o documento", vendas.filmesParaConferirIdade(semCpf).size() == 1);
+        esperaErro("filme 16 sem conferir o documento", () -> vendas.finalizar(semCpf, Venda.FormaPagamento.PIX, false));
+        vendas.finalizar(semCpf, Venda.FormaPagamento.PIX, true);
+        confere("ingresso sem cliente, documento conferido: gravado", semCpf.getId() > 0);
+        // Desfaz as duas vendas de teste (devolve o combo e libera a A2).
+        new VendaControle(gerente).cancelar(pipocaGravada);
+        new VendaControle(gerente).cancelar(vendas.listar().stream().filter(v -> v.getId() == semCpf.getId()).findFirst().get());
 
         titulo("6. Cancelamento (encerramento da operação)");
         Venda gravada = vendas.listar().stream().filter(v -> v.getId() == venda.getId()).findFirst().get();

@@ -33,14 +33,14 @@ public class PainelVendas extends PainelLista<Venda> {
         super("Vendas", "Buscar por cliente, CPF ou número da venda", List.of(
                 Coluna.<Venda>numero("Nº", 60, Venda::getId),
                 Coluna.<Venda>dataHora("Data e hora", 150, Venda::getDataHora),
-                Coluna.<Venda>texto("Cliente", 220, v -> v.getCliente().getNome()),
+                Coluna.<Venda>texto("Cliente", 220, Venda::getNomeCliente),
                 Coluna.<Venda>texto("Vendido por", 160, v -> v.getFuncionario().getNome()),
                 Coluna.<Venda>texto("Pagamento", 140, v -> v.getFormaPagamento().toString()),
                 Coluna.<Venda>moeda("Total", 100, Venda::getTotal),
                 Coluna.<Venda>situacao("Situação", 120, v -> v.getSituacao().toString(),
                         texto -> texto.equals(Venda.Situacao.CANCELADA.toString()) ? Tema.Tom.PERIGO : Tema.Tom.SUCESSO)),
                 Venda::getId,
-                v -> v.getId() + " " + v.getCliente().getNome() + " " + v.getCliente().getCpf());
+                v -> v.getId() + " " + v.getNomeCliente() + " " + (v.getCliente() == null ? "" : v.getCliente().getCpf()));
         this.tela = tela;
         this.controle = controle;
 
@@ -88,7 +88,10 @@ public class PainelVendas extends PainelLista<Venda> {
         }
         StringBuilder texto = new StringBuilder("<html><b>Venda nº " + venda.getId() + "</b> · "
                 + Formato.dataHora(venda.getDataHora()) + " · " + venda.getSituacao() + "<br>Cliente: "
-                + venda.getCliente().getNome() + "<br><br><b>Ingressos</b><br>");
+                + venda.getNomeCliente() + "<br>");
+        if (!venda.getIngressos().isEmpty()) {
+            texto.append("<br><b>Ingressos</b><br>");
+        }
         for (Ingresso ingresso : venda.getIngressos()) {
             texto.append(ingresso.getSessao().getFilme().getTitulo()).append(" · ")
                     .append(Formato.diaHora(ingresso.getSessao().getDataHora())).append(" · poltrona ")
@@ -109,7 +112,7 @@ public class PainelVendas extends PainelLista<Venda> {
 
     private void cancelar(Venda venda) {
         boolean confirmado = tela.confirmar("Cancelar venda",
-                "Cancelar a venda nº " + venda.getId() + " de " + venda.getCliente().getNome() + " ("
+                "Cancelar a venda nº " + venda.getId() + " de " + venda.getNomeCliente() + " ("
                 + Formato.moeda(venda.getTotal()) + ")?\nAs poltronas ficam livres de novo e os produtos voltam ao estoque.",
                 "Cancelar venda", true);
         if (confirmado && tela.executar(() -> controle.cancelar(venda))) {

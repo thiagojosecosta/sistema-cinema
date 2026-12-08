@@ -28,7 +28,8 @@ import javax.swing.JOptionPane;
 /**
  * A operação principal do cinema (a "operação que liga os cadastros", com data), feita no
  * GUI Builder do NetBeans. A venda é montada em etapas, como no balcão:
- * 1. sessão · 2. poltronas no mapa · 3. cliente pelo CPF · 4. bomboniere · 5. pagamento.
+ * 1. sessão · 2. poltronas no mapa · 3. cliente pelo CPF (opcional) · 4. bomboniere · 5. pagamento.
+ * Dá para vender só ingressos, só bomboniere ou os dois.
  * Todas as regras (poltrona livre, classificação, meia-entrada, estoque...) ficam no VendaControle;
  * a tela só mostra e repassa os pedidos.
  */
@@ -129,8 +130,7 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
     private void novaVenda() {
         venda = vendaControle.iniciarVenda();
         campoCpf.setText("");
-        rotuloNomeCliente.setText("Nenhum cliente informado.");
-        Tema.suave(rotuloNomeCliente);
+        semCliente();
         comboTipo.setSelectedItem(Ingresso.Tipo.INTEIRA);
         spinnerQuantidade.setValue(1);
         comboPagamento.setSelectedIndex(0);
@@ -182,6 +182,11 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
 
     private void buscarCliente() {
         String cpf = campoCpf.getDigitos();
+        if (cpf.isEmpty()) {
+            vendaControle.removerCliente(venda); // CPF apagado: a venda segue sem identificação
+            semCliente();
+            return;
+        }
         tela.executar(() -> {
             Cliente cliente = pessoaControle.buscarClientePorCpf(cpf);
             if (cliente != null) {
@@ -199,6 +204,11 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
             tela.informar("Cliente “" + dialogo.getResultado().getNome() + "” cadastrado.");
             escolherCliente(dialogo.getResultado());
         }
+    }
+
+    private void semCliente() {
+        rotuloNomeCliente.setText("Sem CPF: venda sem identificação, só inteira.");
+        Tema.suave(rotuloNomeCliente);
     }
 
     private void escolherCliente(Cliente cliente) {
@@ -224,7 +234,7 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
         }
         tabelaItens.setDados(itens);
         rotuloTotal.setText("Total: " + Formato.moeda(venda.calcularTotal()));
-        botaoFinalizar.setEnabled(!venda.getIngressos().isEmpty());
+        botaoFinalizar.setEnabled(!venda.getIngressos().isEmpty() || !venda.getItensBomboniere().isEmpty());
         botaoRemoverItem.setEnabled(tabelaItens.getSelecionado() != null);
     }
 
@@ -294,7 +304,7 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
         rotuloTitulo.setText("Vender");
         painelTextos.add(rotuloTitulo);
 
-        rotuloSubtitulo.setText("Escolha a sessão e as poltronas, informe o cliente pelo CPF e, se quiser, acrescente a bomboniere.");
+        rotuloSubtitulo.setText("Ingressos, bomboniere ou os dois. O CPF do cliente é opcional.");
         painelTextos.add(rotuloSubtitulo);
 
         painelCabecalho.add(painelTextos, java.awt.BorderLayout.CENTER);
@@ -354,7 +364,7 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
 
         painelCarrinho.setPreferredSize(new java.awt.Dimension(340, 0));
         painelCarrinho.setLayout(new java.awt.GridBagLayout());
-        rotuloCliente.setText("3. Cliente");
+        rotuloCliente.setText("3. Cliente (opcional)");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
@@ -410,7 +420,7 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
         gridBagConstraints.insets = new java.awt.Insets(0, 0, 16, 0);
         painelCarrinho.add(botaoCadastrarCliente, gridBagConstraints);
 
-        rotuloBomboniere.setText("4. Bomboniere (opcional)");
+        rotuloBomboniere.setText("4. Bomboniere");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 4;
@@ -566,9 +576,25 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
 
     private void botaoFinalizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoFinalizarActionPerformed
         Venda.FormaPagamento forma = (Venda.FormaPagamento) comboPagamento.getSelectedItem();
-        if (tela.executar(() -> vendaControle.finalizar(venda, forma))) {
-            String resumo = "Venda nº " + venda.getId() + " registrada para " + venda.getCliente().getNome() + ".\n"
-                    + Formato.plural(venda.getIngressos().size(), "ingresso", "ingressos")
+        // Sem cliente identificado, o atendente confere o documento para filmes que não são livres.
+        List<String> filmes = vendaControle.filmesParaConferirIdade(venda);
+        boolean idadeConferida = false;
+        if (!filmes.isEmpty()) {
+            idadeConferida = tela.confirmar("Conferir a idade",
+                    "A venda está sem cliente identificado e tem filme com classificação indicativa:\n"
+                    + String.join(", ", filmes) + ".\n\nConferiu o documento do cliente?",
+                    "Conferi, finalizar", false);
+            if (!idadeConferida) {
+                return;
+            }
+        }
+        boolean conferida = idadeConferida;
+        if (tela.executar(() -> vendaControle.finalizar(venda, forma, conferida))) {
+            int produtos = venda.getItensBomboniere().stream().mapToInt(ItemBomboniere::getQuantidade).sum();
+            String resumo = "Venda nº " + venda.getId() + " registrada"
+                    + (venda.getCliente() == null ? " sem cliente identificado" : " para " + venda.getNomeCliente()) + ".\n"
+                    + Formato.plural(venda.getIngressos().size(), "ingresso", "ingressos") + " · "
+                    + Formato.plural(produtos, "item da bomboniere", "itens da bomboniere")
                     + " · total " + Formato.moeda(venda.getTotal()) + " (" + forma + ")";
             tela.informar("Venda nº " + venda.getId() + " finalizada · " + Formato.moeda(venda.getTotal()));
             JOptionPane.showMessageDialog(tela, Formato.html(resumo, 360), "Venda finalizada",
