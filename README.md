@@ -67,50 +67,17 @@ Logins dos dados de exemplo:
 
 ## Telas
 
-### Login
-![Tela de login](docs/telas/login.png)
-
 ### Início
 ![Tela de início](docs/telas/inicio.png)
 
-### Venda: poltronas
+### Venda
 ![Escolha das poltronas no mapa da sala](docs/telas/venda-poltronas.png)
-
-### Venda: cliente
-![Cliente identificado pelo CPF](docs/telas/venda-cliente.png)
-
-### Venda: bomboniere
-![Produtos da bomboniere na venda](docs/telas/venda-bomboniere.png)
-
-### Venda: pagamento
-![Escolha da forma de pagamento](docs/telas/venda-pagamento.png)
-
-### Comprovante
-![Comprovante da venda](docs/telas/comprovante.png)
-
-### Vendas
-![Lista de vendas](docs/telas/vendas.png)
 
 ### Filmes
 ![Lista de filmes](docs/telas/filmes.png)
 
-### Cadastro de filme
-![Formulário de cadastro de filme](docs/telas/cadastro-filme.png)
-
-### Sessões e salas
-![Lista de sessões](docs/telas/sessoes.png)
-
-### Pessoas
-![Lista de clientes e funcionários](docs/telas/pessoas.png)
-
-### Bomboniere
-![Produtos da bomboniere](docs/telas/bomboniere.png)
-
 ### Relatórios
 ![Relatórios de faturamento](docs/telas/relatorios.png)
-
-### Relatório emitido
-![Relatório de vendas pronto para imprimir](docs/telas/relatorio.png)
 
 ### Tema escuro
 ![Tela de início no tema escuro](docs/telas/inicio-escuro.png)
