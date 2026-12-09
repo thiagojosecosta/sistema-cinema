@@ -12,10 +12,6 @@ import java.time.LocalDate;
 import java.util.List;
 import javax.swing.JComboBox;
 
-/**
- * Histórico de vendas e cancelamento, que é o encerramento da operação: libera as poltronas
- * e devolve os produtos ao estoque (como a devolução na biblioteca). Só o gerente cancela.
- */
 public class PainelVendas extends PainelLista<Venda> {
 
     private static final String TODAS = "Todas as vendas";
@@ -79,7 +75,6 @@ public class PainelVendas extends PainelLista<Venda> {
                 + "  ·  " + Formato.plural(canceladas, "cancelada", "canceladas");
     }
 
-    /** Mostra a venda como o comprovante (cupom), com a opção de reimprimir. */
     private void mostrarItens(Venda venda) {
         if (!tela.executar(() -> controle.carregarItens(venda))) {
             return;

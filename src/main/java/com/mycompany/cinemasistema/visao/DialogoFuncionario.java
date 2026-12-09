@@ -9,7 +9,6 @@ import java.util.function.BiConsumer;
 import javax.swing.JComboBox;
 import javax.swing.JPasswordField;
 
-/** Formulário de funcionário (só o gerente abre). A senha é enviada ao controlador, que guarda só o hash. */
 public class DialogoFuncionario extends DialogoFormulario {
 
     private final CampoMascara nome = new CampoMascara(CampoMascara.Tipo.NOME);

@@ -14,7 +14,6 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/** Formatação de textos para a tela, no jeito brasileiro. */
 public final class Formato {
 
     private static final Locale BRASIL = Locale.of("pt", "BR");
@@ -44,23 +43,19 @@ public final class Formato {
         return dataHora == null ? "—" : DATA_HORA.format(dataHora);
     }
 
-    /** Ex.: "qua 09/12 às 19:30" — usado nas sessões. */
     public static String diaHora(LocalDateTime dataHora) {
         return dataHora == null ? "—" : DIA_HORA.format(dataHora);
     }
 
-    /** Ex.: "R$ 1.234,50". */
     public static String moeda(BigDecimal valor) {
         return NumberFormat.getCurrencyInstance(BRASIL).format(valor == null ? BigDecimal.ZERO : valor)
                 .replace('\u00A0', ' ');
     }
 
-    /** plural(1, "livro", "livros") = "1 livro"; plural(3, ...) = "3 livros". */
     public static String plural(long quantidade, String singular, String plural) {
         return quantidade + " " + (quantidade == 1 ? singular : plural);
     }
 
-    /** Texto que quebra linha sozinho dentro de um JLabel. */
     public static String html(String texto, int largura) {
         String seguro = texto.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br>");
         return "<html><div style='width:" + largura + "px'>" + seguro + "</div></html>";

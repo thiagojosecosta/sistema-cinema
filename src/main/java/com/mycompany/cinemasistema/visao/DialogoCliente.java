@@ -7,7 +7,6 @@ import java.awt.Window;
 import java.util.function.Consumer;
 import javax.swing.JCheckBox;
 
-/** Formulário de cliente (mesmo molde do DialogoLivro da biblioteca). Usado no balcão e na tela de pessoas. */
 public class DialogoCliente extends DialogoFormulario {
 
     private final CampoMascara nome = new CampoMascara(CampoMascara.Tipo.NOME);
@@ -53,7 +52,6 @@ public class DialogoCliente extends DialogoFormulario {
         finalizarLayout();
     }
 
-    /** Aqui só se confere o que a tela precisa para montar o objeto; as regras ficam no PessoaControle. */
     @Override
     protected boolean validar() {
         boolean ok = true;

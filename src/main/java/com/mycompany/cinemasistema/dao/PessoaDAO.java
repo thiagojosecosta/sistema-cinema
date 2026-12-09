@@ -14,16 +14,11 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Clientes e funcionários ficam na mesma tabela "pessoa", separados pela coluna tipo:
- * CLIENTE vira Cliente; ATENDENTE e GERENTE viram Funcionario com o cargo.
- */
 public class PessoaDAO {
 
     private static final String COLUNAS = "p.id_pessoa, p.tipo, p.nome, p.cpf, p.telefone, p.data_nascimento, "
             + "p.estudante, p.matricula, p.senha_hash, p.turno, p.email";
 
-    /** Insere o cliente ou o funcionário (com a senha já em hash) e preenche o id. */
     public void inserir(Pessoa pessoa) {
         String sql = "INSERT INTO pessoa (tipo, nome, cpf, telefone, data_nascimento, estudante, matricula, turno, senha_hash, email) "
                 + "VALUES (?::tipo_pessoa, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -41,7 +36,6 @@ public class PessoaDAO {
         }
     }
 
-    /** Atualiza os dados. A senha do funcionário só muda se vier um hash novo (senão fica a atual). */
     public void atualizar(Pessoa pessoa) {
         String sql = "UPDATE pessoa SET tipo = ?::tipo_pessoa, nome = ?, cpf = ?, telefone = ?, data_nascimento = ?, "
                 + "estudante = ?, matricula = ?, turno = ?, senha_hash = COALESCE(?, senha_hash), email = ? WHERE id_pessoa = ?";
@@ -55,32 +49,24 @@ public class PessoaDAO {
         }
     }
 
-    /** Clientes e funcionários ativos juntos, em ordem de nome. */
     public List<Pessoa> listar() {
         return consultar("SELECT " + COLUNAS + " FROM pessoa p WHERE p.ativo ORDER BY p.nome");
     }
 
-    /** Só os clientes. */
     public List<Pessoa> listarClientes() {
         return consultar("SELECT " + COLUNAS + " FROM pessoa p WHERE p.tipo = 'CLIENTE' ORDER BY p.nome");
     }
 
-    /** Busca o cliente pelo CPF (só números), no balcão. Devolve null se não achar. */
     public Cliente buscarClientePorCpf(String cpf) {
         String sql = "SELECT " + COLUNAS + " FROM pessoa p WHERE p.cpf = ? AND p.tipo = 'CLIENTE'";
         return (Cliente) buscarUm(sql, cpf);
     }
 
-    /** Usado no login. Devolve null se não existe funcionário ativo com essa matrícula. */
     public Funcionario buscarFuncionarioPorMatricula(String matricula) {
         String sql = "SELECT " + COLUNAS + " FROM pessoa p WHERE p.matricula = ? AND p.tipo <> 'CLIENTE' AND p.ativo";
         return (Funcionario) buscarUm(sql, matricula);
     }
 
-    /**
-     * Remove a pessoa. Quem já tem vendas (comprou ou vendeu) não pode sumir do histórico:
-     * o cliente não é excluído, e o funcionário é só desativado (não aparece mais e não entra no sistema).
-     */
     public void excluir(Pessoa pessoa) {
         try (Connection conexao = ConexaoBanco.obterConexao()) {
             try (PreparedStatement ps = conexao.prepareStatement("DELETE FROM pessoa WHERE id_pessoa = ?")) {
@@ -103,7 +89,6 @@ public class PessoaDAO {
         }
     }
 
-    /** Preenche as colunas de acordo com o tipo: o que não é do tipo fica NULL. */
     private void preencher(PreparedStatement ps, Pessoa pessoa) throws SQLException {
         ps.setString(2, pessoa.getNome());
         ps.setString(3, pessoa.getCpf());
@@ -159,7 +144,6 @@ public class PessoaDAO {
         return ConexaoBanco.falha(acao, e);
     }
 
-    /** A coluna tipo decide qual subclasse de Pessoa é criada (usado também pelo VendaDAO). */
     static Pessoa montar(ResultSet rs) throws SQLException {
         String tipo = rs.getString("tipo");
         Pessoa pessoa;

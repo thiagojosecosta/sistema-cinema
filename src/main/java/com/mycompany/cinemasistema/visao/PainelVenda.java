@@ -31,19 +31,8 @@ import javax.swing.DefaultComboBoxModel;
 import javax.swing.JToggleButton;
 import javax.swing.SwingUtilities;
 
-/**
- * A operação principal do cinema (a "operação que liga os cadastros", com data), feita no
- * GUI Builder do NetBeans. A venda é feita por etapas, uma por vez na tela, como no balcão:
- * 1. sessão · 2. poltronas no mapa · 3. cliente pelo CPF (opcional) · 4. bomboniere · 5. pagamento.
- * Dá para vender só ingressos, só bomboniere ou os dois; o resumo da venda fica sempre à direita.
- * Atalhos (só com esta tela aberta): F1 a F4 escolhem o pagamento, Ctrl+Enter finaliza,
- * Alt+← e Alt+→ trocam de etapa. Tudo também funciona com o mouse.
- * Todas as regras (poltrona livre, classificação, meia-entrada, estoque...) ficam no VendaControle;
- * a tela só mostra e repassa os pedidos.
- */
 public class PainelVenda extends javax.swing.JPanel implements Painel {
 
-    /** Uma linha da lista de itens: um ingresso ou um produto da bomboniere. */
     public record ItemCarrinho(String descricao, String detalhe, BigDecimal valor, Object origem) {
     }
 
@@ -60,7 +49,6 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
     private Venda venda;
     private Sessao sessaoAtual;
     private int etapa;
-    /** Filmes para os quais o atendente marcou que conferiu o documento (venda sem CPF). */
     private final List<String> conferidosPara = new ArrayList<>();
 
     public PainelVenda(TelaPrincipal tela, VendaControle vendaControle, SessaoControle sessaoControle,
@@ -107,7 +95,7 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
                 Sessao::getId);
         tabelaSessoes.setMensagemVazia("Nenhuma sessão à venda.");
         tabelaSessoes.aoMudarSelecao(this::trocarSessao);
-        tabelaSessoes.aoAbrir(sessao -> irPara(POLTRONAS)); // duplo clique ou Enter na sessão
+        tabelaSessoes.aoAbrir(sessao -> irPara(POLTRONAS));
 
         tabelaItens.configurar(List.of(
                 Coluna.<ItemCarrinho>texto("Item", 140, ItemCarrinho::descricao),
@@ -131,8 +119,6 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
             botao.addItemListener(e -> atualizarCarrinho());
         }
     }
-
-    // ---------- Etapas ----------
 
     private void irPara(int destino) {
         if (destino == POLTRONAS && sessaoAtual == null) {
@@ -171,16 +157,12 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
         }
     }
 
-    /** Pinta de verde na barra as etapas que já têm o que precisam. */
     private void atualizarBarra() {
         boolean clienteOk = venda.getCliente() != null || (precisaConferirDocumento() && documentoConferido());
         barraEtapas.setConcluidas(sessaoAtual != null, !venda.getIngressos().isEmpty(), clienteOk,
                 !venda.getItensBomboniere().isEmpty(), false);
     }
 
-    // ---------- Dados ----------
-
-    /** Recarrega as sessões à venda e os produtos, mantendo a venda em andamento. */
     public void atualizar() {
         tabelaSessoes.setDados(sessaoControle.listarAbertas());
         vitrine.setProdutos(produtoControle.listar());
@@ -189,7 +171,6 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
         atualizarCarrinho();
     }
 
-    /** Usado pelo Início: abre a venda com essa sessão escolhida, já no mapa de poltronas. */
     public void selecionarSessao(Sessao sessao) {
         tabelaSessoes.selecionar(s -> s.getId() == sessao.getId());
         sessaoAtual = tabelaSessoes.getSelecionado();
@@ -238,7 +219,6 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
         }
     }
 
-    /** Poltrona livre: entra na venda. Poltrona já escolhida: sai da venda. */
     private void clicarPoltrona(String poltrona) {
         Ingresso escolhido = venda.getIngressos().stream()
                 .filter(i -> i.getSessao().getId() == sessaoAtual.getId() && i.getPoltrona().equals(poltrona))
@@ -253,12 +233,10 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
         redesenharMapa();
     }
 
-    // ---------- Cliente ----------
-
     private void buscarCliente() {
         String cpf = campoCpf.getDigitos();
         if (cpf.isEmpty()) {
-            vendaControle.removerCliente(venda); // CPF apagado: a venda segue sem identificação
+            vendaControle.removerCliente(venda);
             semCliente();
             atualizarCarrinho();
             return;
@@ -299,13 +277,10 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
         atualizarCarrinho();
     }
 
-    // ---------- Conferência do documento (venda sem CPF) ----------
-
     private boolean precisaConferirDocumento() {
         return !vendaControle.filmesParaConferirIdade(venda).isEmpty();
     }
 
-    /** A marcação vale só para os filmes que estavam na venda quando foi feita. */
     private boolean documentoConferido() {
         return caixaDocumentoConferido.isSelected()
                 && conferidosPara.containsAll(vendaControle.filmesParaConferirIdade(venda));
@@ -319,10 +294,6 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
         atualizarCarrinho();
     }
 
-    /**
-     * Mostra o aviso na etapa Cliente quando a venda está sem CPF e tem filme que não é livre.
-     * Se entrou filme novo depois da marcação (ou o cliente foi identificado), a marcação se desfaz.
-     */
     private void atualizarAvisoIdade() {
         List<String> filmes = vendaControle.filmesParaConferirIdade(venda);
         painelAvisoIdade.setVisible(!filmes.isEmpty());
@@ -337,7 +308,6 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
         estiloAviso(false);
     }
 
-    /** Faixa amarela; verde depois de conferido; vermelha quando o atendente tenta seguir sem conferir. */
     private void estiloAviso(boolean alerta) {
         boolean ok = !alerta && documentoConferido();
         java.awt.Color cor = Tema.cor(alerta ? Tema.Tom.PERIGO : ok ? Tema.Tom.SUCESSO : Tema.Tom.ALERTA);
@@ -350,7 +320,6 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
                 + "sem CPF, o sistema não sabe a idade do cliente. Peça um documento.", 460));
     }
 
-    /** Sem CPF e sem conferir o documento: leva para a etapa Cliente com o aviso em vermelho. */
     private boolean exigirDocumento() {
         if (precisaConferirDocumento() && !documentoConferido()) {
             irPara(CLIENTE);
@@ -361,9 +330,6 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
         return true;
     }
 
-    // ---------- Bomboniere ----------
-
-    /** + ou − num cartão da vitrine. */
     private void alterarProduto(Produto produto, int delta) {
         if (delta > 0) {
             tela.executar(() -> vendaControle.adicionarItem(venda, produto, 1));
@@ -372,8 +338,6 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
         }
         atualizarCarrinho();
     }
-
-    // ---------- Pagamento ----------
 
     private Venda.FormaPagamento formaEscolhida() {
         return formas.get(formaEscolhidaBotao());
@@ -387,8 +351,6 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
         }
         return botaoDinheiro;
     }
-
-    // ---------- Resumo (sempre à direita) ----------
 
     private void atualizarCarrinho() {
         List<ItemCarrinho> itens = new ArrayList<>();
@@ -417,12 +379,6 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
         return !venda.getIngressos().isEmpty() || !venda.getItensBomboniere().isEmpty();
     }
 
-    // ---------- Atalhos de teclado ----------
-
-    /**
-     * F1 a F4, Ctrl+Enter e Alt+←/→. Ficam num KeyEventDispatcher (como o F5 da TelaPrincipal) para
-     * funcionar com o foco em qualquer componente, inclusive na tabela; só valem com esta tela à mostra.
-     */
     private final KeyEventDispatcher atalhos = this::tratarAtalho;
 
     private boolean tratarAtalho(KeyEvent evento) {
@@ -431,7 +387,7 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
         }
         Window janela = SwingUtilities.getWindowAncestor(this);
         if (janela == null || !janela.isActive()) {
-            return false; // um diálogo aberto por cima (ex.: confirmação) fica com as teclas
+            return false;
         }
         int tecla = evento.getKeyCode();
         boolean ctrl = (evento.getModifiersEx() & InputEvent.CTRL_DOWN_MASK) != 0;
@@ -977,7 +933,6 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
 
     private void botaoFinalizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoFinalizarActionPerformed
         Venda.FormaPagamento forma = formaEscolhida();
-        // Sem CPF e com filme que não é livre, a conferência do documento é feita na etapa Cliente.
         if (!exigirDocumento()) {
             return;
         }
@@ -985,7 +940,7 @@ public class PainelVenda extends javax.swing.JPanel implements Painel {
         if (tela.executar(() -> vendaControle.finalizar(venda, forma, conferida))) {
             String finalizada = "Venda nº " + venda.getId() + " finalizada · " + Formato.moeda(venda.getTotal());
             tela.informar(finalizada);
-            new DialogoComprovante(tela, venda, finalizada).setVisible(true); // cupom, com opção de imprimir
+            new DialogoComprovante(tela, venda, finalizada).setVisible(true);
             novaVenda();
             tela.atualizarTudo();
         }

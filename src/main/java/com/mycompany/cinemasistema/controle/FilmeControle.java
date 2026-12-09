@@ -6,7 +6,6 @@ import com.mycompany.cinemasistema.modelo.RegraNegocioException;
 import com.mycompany.cinemasistema.dao.FilmeDAO;
 import java.util.List;
 
-/** Filmes: a entidade principal do sistema. */
 public class FilmeControle {
 
     private final Funcionario logado;
@@ -20,7 +19,6 @@ public class FilmeControle {
         return filmeDAO.listar();
     }
 
-    /** Cadastra (id 0) ou atualiza o filme. */
     public void salvar(Filme filme) {
         logado.exigirGerente("cadastrar filmes");
         if (filme.getTitulo() == null || filme.getTitulo().isBlank()) {

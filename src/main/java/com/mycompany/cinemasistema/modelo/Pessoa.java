@@ -57,10 +57,8 @@ public abstract class Pessoa {
         this.email = email;
     }
 
-    /** "Cliente", "Atendente" ou "Gerente". */
     public abstract String getTipo();
 
-    /** Os dados que só o tipo dessa pessoa tem, em uma linha (cada subclasse monta o seu). */
     public abstract String getDetalhes();
 
     @Override

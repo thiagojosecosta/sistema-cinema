@@ -12,10 +12,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
-/** Sessões e as salas onde elas acontecem. */
 public class SessaoControle {
 
-    /** Tipos de sala aceitos (iguais ao CHECK do banco). */
     public static final String[] TIPOS_SALA = {"2D", "3D", "VIP"};
 
     private final Funcionario logado;
@@ -26,23 +24,18 @@ public class SessaoControle {
         this.logado = logado;
     }
 
-    // ---------- Sessões ----------
-
     public List<Sessao> listar() {
         return sessaoDAO.listar();
     }
 
-    /** Sessões que ainda não começaram: as que aparecem na tela de venda. */
     public List<Sessao> listarAbertas() {
         return sessaoDAO.listarAbertas();
     }
 
-    /** Poltronas já vendidas, para pintar o mapa. */
     public Set<String> poltronasOcupadas(Sessao sessao) {
         return sessaoDAO.poltronasOcupadas(sessao);
     }
 
-    /** O conflito de horário na mesma sala é conferido pelo banco (trigger trg_sessao_conflito). */
     public void salvar(Sessao sessao) {
         logado.exigirGerente("cadastrar sessões");
         if (sessao.getFilme() == null || sessao.getSala() == null) {
@@ -68,8 +61,6 @@ public class SessaoControle {
         logado.exigirGerente("excluir sessões");
         sessaoDAO.excluir(sessao);
     }
-
-    // ---------- Salas ----------
 
     public List<Sala> listarSalas() {
         return salaDAO.listar();

@@ -25,10 +25,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 
-/** Tela inicial (mesmo molde do Início da biblioteca): o resumo do dia e as próximas sessões. */
 public class PainelInicio extends JPanel implements Painel {
 
-    /** Uma sessão e quantos lugares ainda estão livres. */
     public record Linha(Sessao sessao, int livres) {
 
         String ocupacao() {

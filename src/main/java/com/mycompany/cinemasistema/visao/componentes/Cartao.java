@@ -18,7 +18,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.UIManager;
 
-/** Cartão de resumo da tela inicial: um número grande e o que ele significa. */
 public class Cartao extends JPanel {
 
     private final JLabel numero = new JLabel("–");
@@ -35,19 +34,16 @@ public class Cartao extends JPanel {
         add(this.descricao, BorderLayout.CENTER);
     }
 
-    /** Mostra o valor; com um tom (ex.: PERIGO para atrasados) o número ganha cor. */
     public void setValor(long valor, Tema.Tom tom) {
         numero.setText(String.valueOf(valor));
         numero.setForeground(tom == null ? UIManager.getColor("Label.foreground") : Tema.cor(tom));
     }
 
-    /** Mostra um texto no lugar do número (ex.: "R$ 236,00"). */
     public void setTexto(String texto) {
         numero.setText(texto);
         numero.setForeground(UIManager.getColor("Label.foreground"));
     }
 
-    /** O cartão vira um atalho: clicar leva para a lista correspondente. */
     public void aoClicar(String dica, Runnable acao) {
         setToolTipText(dica);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));

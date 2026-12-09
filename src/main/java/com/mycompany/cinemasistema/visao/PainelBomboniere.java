@@ -9,7 +9,6 @@ import com.mycompany.cinemasistema.visao.componentes.Tema;
 import java.util.List;
 import javax.swing.JComboBox;
 
-/** Produtos da Bomboniere: combos, pipocas, bebidas e doces, com o estoque. */
 public class PainelBomboniere extends PainelLista<Produto> {
 
     private static final int ESTOQUE_BAIXO = 10;

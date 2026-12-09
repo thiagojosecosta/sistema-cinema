@@ -39,14 +39,8 @@ import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumn;
 import javax.swing.table.TableRowSorter;
 
-/**
- * Tabela usada em todas as telas: somente leitura, ordenável pelo cabeçalho,
- * com busca sem diferenciar maiúsculas e acentos, mensagem quando está vazia,
- * Enter/duplo clique para abrir e Delete para excluir.
- */
 public class TabelaPadrao<T> extends JTable {
 
-    /** Uma coluna: nome, tipo do valor, como tirar o valor da linha e largura preferida. */
     public record Coluna<T>(String nome, Class<?> tipo, Function<T, ?> valor, int largura, TableCellRenderer renderizador) {
 
         public static <T> Coluna<T> texto(String nome, int largura, Function<T, String> valor) {
@@ -69,7 +63,6 @@ public class TabelaPadrao<T> extends JTable {
             return new Coluna<>(nome, LocalDateTime.class, valor, largura, new RenderizadorDataHora());
         }
 
-        /** Texto com cor conforme o significado (ex.: "Atrasado" em vermelho). */
         public static <T> Coluna<T> situacao(String nome, int largura, Function<T, String> valor,
                 Function<String, Tema.Tom> tom) {
             return new Coluna<>(nome, String.class, valor, largura, new RenderizadorSituacao(tom));
@@ -87,15 +80,11 @@ public class TabelaPadrao<T> extends JTable {
     private Consumer<T> aoAbrir;
     private Consumer<T> aoExcluir;
 
-    /**
-     * @param chave identifica a linha (ex.: o id) para manter a seleção depois de atualizar
-     */
     public TabelaPadrao(List<Coluna<T>> colunas, Function<T, Object> chave) {
         this();
         configurar(colunas, chave);
     }
 
-    /** Tabela ainda sem colunas (usada pelo GUI Builder); chame configurar(...) depois do initComponents. */
     public TabelaPadrao() {
         setModel(modelo);
         ordenador = new TableRowSorter<>(modelo);
@@ -116,7 +105,6 @@ public class TabelaPadrao<T> extends JTable {
         atalho(KeyEvent.VK_DELETE, "excluirItem", () -> executar(aoExcluir));
     }
 
-    /** Define as colunas e como identificar cada linha (ex.: pelo id). */
     public final void configurar(List<Coluna<T>> colunas, Function<T, Object> chave) {
         this.colunas = List.copyOf(colunas);
         this.chave = chave;
@@ -195,7 +183,6 @@ public class TabelaPadrao<T> extends JTable {
         });
     }
 
-    /** Troca os dados mantendo a mesma linha selecionada, se ela ainda existir. */
     public void setDados(List<T> dados) {
         T anterior = getSelecionado();
         Object chaveAnterior = anterior == null ? null : chave.apply(anterior);
@@ -215,7 +202,6 @@ public class TabelaPadrao<T> extends JTable {
         }
     }
 
-    /** Seleciona (e mostra) a primeira linha visível que atende ao critério. */
     public void selecionar(Predicate<T> criterio) {
         for (int linha = 0; linha < getRowCount(); linha++) {
             if (criterio.test(modelo.dados.get(convertRowIndexToModel(linha)))) {
@@ -231,7 +217,6 @@ public class TabelaPadrao<T> extends JTable {
         return linha < 0 ? null : modelo.dados.get(convertRowIndexToModel(linha));
     }
 
-    /** Desenha uma mensagem amigável quando não há linhas. */
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);

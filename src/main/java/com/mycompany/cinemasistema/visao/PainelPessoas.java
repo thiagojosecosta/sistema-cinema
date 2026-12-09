@@ -11,11 +11,6 @@ import java.util.List;
 import javax.swing.JComboBox;
 import javax.swing.JOptionPane;
 
-/**
- * Clientes e funcionários juntos numa tabela só (como a tela de Usuários da biblioteca).
- * As colunas "Tipo" e "Dados do tipo" chamam getTipo() e getDetalhes(): cada subclasse
- * de Pessoa responde do seu jeito (polimorfismo).
- */
 public class PainelPessoas extends PainelLista<Pessoa> {
 
     private static final String TODOS = "Todas as pessoas";
@@ -99,7 +94,6 @@ public class PainelPessoas extends PainelLista<Pessoa> {
         }
     }
 
-    /** Cada tipo de pessoa abre o seu formulário. */
     private void editar(Pessoa pessoa) {
         if (pessoa instanceof Cliente cliente) {
             abrirCliente(cliente);

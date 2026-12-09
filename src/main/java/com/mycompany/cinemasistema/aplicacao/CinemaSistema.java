@@ -23,14 +23,6 @@ import java.math.BigDecimal;
 import java.util.List;
 import javax.swing.SwingUtilities;
 
-/**
- * Ponto de entrada do sistema: abre a tela de login e, depois, a janela principal.
- *
- * Rodando com o argumento --console, faz o teste das camadas sem telas (etapa 3 do trabalho:
- * modelo, DAO e controlador testados no console): um cadastro completo de filme, uma venda e o
- * cancelamento dela, mostrando as regras de negócio recusando o que não pode. Rode o teste com o
- * banco recém-criado (scripts 01 a 04): ao final o banco fica com uma venda cancelada a mais.
- */
 public class CinemaSistema {
 
     private static int passou = 0;
@@ -47,7 +39,6 @@ public class CinemaSistema {
         }
     }
 
-    /** Login; ao sair da janela principal, volta para o login. Fechar o login encerra o sistema. */
     private static void entrar() {
         Funcionario funcionario = new TelaLogin().exibir();
         if (funcionario == null) {
@@ -160,7 +151,6 @@ public class CinemaSistema {
         esperaErro("filme 16 sem conferir o documento", () -> vendas.finalizar(semCpf, Venda.FormaPagamento.PIX, false));
         vendas.finalizar(semCpf, Venda.FormaPagamento.PIX, true);
         confere("ingresso sem cliente, documento conferido: gravado", semCpf.getId() > 0);
-        // Desfaz as duas vendas de teste (devolve o combo e libera a A2).
         new VendaControle(gerente).cancelar(pipocaGravada);
         new VendaControle(gerente).cancelar(vendas.listar().stream().filter(v -> v.getId() == semCpf.getId()).findFirst().get());
 
@@ -221,7 +211,6 @@ public class CinemaSistema {
         }
     }
 
-    /** A ação precisa ser recusada por uma regra de negócio; mostra a mensagem que a tela vai exibir. */
     private static void esperaErro(String descricao, Runnable acao) {
         try {
             acao.run();

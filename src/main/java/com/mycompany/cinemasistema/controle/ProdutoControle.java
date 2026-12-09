@@ -7,7 +7,6 @@ import com.mycompany.cinemasistema.dao.ProdutoDAO;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Produtos da Bomboniere. */
 public class ProdutoControle {
 
     private final Funcionario logado;
@@ -42,7 +41,6 @@ public class ProdutoControle {
         }
     }
 
-    /** Produto já vendido não é apagado: só sai do cardápio. */
     public void excluir(Produto produto) {
         logado.exigirGerente("excluir produtos");
         produtoDAO.excluir(produto);

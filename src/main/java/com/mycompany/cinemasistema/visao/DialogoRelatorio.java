@@ -26,11 +26,6 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.KeyStroke;
 
-/**
- * Relatório de vendas do gerente, em formato de folha A4: cabeçalho (período, quem emitiu),
- * resumo e as três tabelas com totais. "Imprimir" usa a janela de impressão do sistema,
- * que também permite salvar em PDF.
- */
 public class DialogoRelatorio extends JDialog {
 
     private final JEditorPane folha = new JEditorPane();
@@ -44,7 +39,6 @@ public class DialogoRelatorio extends JDialog {
         folha.setContentType("text/html");
         folha.setEditable(false);
         folha.setFocusable(false);
-        // Papel branco nos dois temas, como a folha impressa.
         folha.setBackground(Color.WHITE);
         folha.putClientProperty(JEditorPane.HONOR_DISPLAY_PROPERTIES, false);
         folha.setText(montarHtml(periodo, emissor, porFilme, bomboniere, diario, canceladas));
@@ -83,7 +77,6 @@ public class DialogoRelatorio extends JDialog {
 
     private void imprimir() {
         try {
-            // Número da página no rodapé; a largura do texto se ajusta à folha.
             if (folha.print(null, new MessageFormat("Página {0}"), true, null, null, true)) {
                 tela.informar("Relatório enviado para impressão.");
             }
@@ -91,8 +84,6 @@ public class DialogoRelatorio extends JDialog {
             tela.mostrarErro("Não foi possível imprimir: " + e.getMessage());
         }
     }
-
-    // ---------- Montagem do HTML ----------
 
     private static String montarHtml(VendaControle.Periodo periodo, Funcionario emissor, List<Object[]> porFilme,
             List<Object[]> bomboniere, List<Object[]> diario, Object[] canceladas) {
@@ -107,7 +98,6 @@ public class DialogoRelatorio extends JDialog {
                 : periodo.inicio().equals(periodo.fim()) ? Formato.data(periodo.inicio())
                 : Formato.data(periodo.inicio()) + " a " + Formato.data(periodo.fim());
 
-        // As células de tabela do HTML do Swing não herdam a fonte do body: o estilo vai para todas.
         StringBuilder h = new StringBuilder("<html><head><style>body, td, th { font-family: Dialog; "
                 + "font-size: 11pt; color: #111111 }</style></head><body style='margin: 18px 24px'>");
         h.append("<div style='font-size: 20pt; font-weight: bold'>Cinema</div>");
@@ -162,7 +152,6 @@ public class DialogoRelatorio extends JDialog {
                 .append("</td><td align='right'>").append(valor).append("</td></tr>");
     }
 
-    /** Tabela com cabeçalho cinza, linhas alternadas e uma linha de total em negrito. */
     private static void tabela(StringBuilder h, String[] colunas, List<Object[]> linhas,
             List<Function<Object[], String>> valores, String[] total) {
         if (linhas.isEmpty()) {
@@ -201,7 +190,6 @@ public class DialogoRelatorio extends JDialog {
         return String.valueOf(((Number) valor).longValue());
     }
 
-    /** "COMBO" → "Combo" (o banco guarda o nome do enum). */
     private static String categoria(String nome) {
         try {
             return com.mycompany.cinemasistema.modelo.Produto.Categoria.valueOf(nome).toString();

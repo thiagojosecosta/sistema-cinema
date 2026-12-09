@@ -11,7 +11,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
-/** Rodapé que confirma o que acabou de acontecer ("Livro salvo") e quando os dados foram atualizados. */
 public class BarraStatus extends JPanel {
 
     private static final String PRONTO = "Pronto.";

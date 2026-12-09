@@ -10,13 +10,6 @@ import java.util.Base64;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
-/**
- * Entrada no sistema: confere matrícula e senha e devolve quem entrou.
- *
- * A senha nunca é guardada no banco: só um "hash" dela (PBKDF2 com SHA-256),
- * no formato iteracoes:sal:hash. No login, a senha digitada passa pelo mesmo
- * cálculo e o resultado é comparado com o que está no banco.
- */
 public class LoginControle {
 
     private static final int ITERACOES = 120_000;
@@ -28,14 +21,12 @@ public class LoginControle {
             throw new RegraNegocioException("Informe a matrícula e a senha.");
         }
         Funcionario funcionario = pessoaDAO.buscarFuncionarioPorMatricula(matricula.trim().toUpperCase());
-        // A mesma mensagem nos dois casos, para não revelar quais matrículas existem.
         if (funcionario == null || !senhaConfere(senha, funcionario.getSenhaHash())) {
             throw new RegraNegocioException("Matrícula ou senha incorreta.");
         }
         return funcionario;
     }
 
-    /** Gera o hash para guardar no banco (usado no cadastro de funcionário). */
     public static String gerarHash(String senha) {
         byte[] sal = new byte[16];
         new SecureRandom().nextBytes(sal);

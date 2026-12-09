@@ -8,10 +8,8 @@ import com.mycompany.cinemasistema.dao.PessoaDAO;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Clientes e funcionários: os dois tipos de Pessoa. */
 public class PessoaControle {
 
-    /** Turnos aceitos (iguais ao CHECK do banco). */
     public static final String[] TURNOS = {"Manhã", "Tarde", "Noite"};
 
     private final Funcionario logado;
@@ -21,11 +19,6 @@ public class PessoaControle {
         this.logado = logado;
     }
 
-    /**
-     * Clientes e funcionários juntos numa lista só. A tela mostra cada um com
-     * getTipo() e getDetalhes(), que cada subclasse responde do seu jeito (polimorfismo).
-     * O atendente vê só os clientes.
-     */
     public List<Pessoa> listarTodas() {
         if (logado.getCargo() == Funcionario.Cargo.GERENTE) {
             return pessoaDAO.listar();
@@ -33,12 +26,10 @@ public class PessoaControle {
         return pessoaDAO.listarClientes();
     }
 
-    /** Busca no balcão pelo CPF (com ou sem pontuação). Devolve null se ainda não for cliente. */
     public Cliente buscarClientePorCpf(String cpf) {
         return pessoaDAO.buscarClientePorCpf(limparCpf(cpf));
     }
 
-    /** Cadastra ou atualiza a pessoa. Na edição de funcionário, deixe a senha vazia para manter a atual. */
     public void salvar(Pessoa pessoa, String senhaNova) {
         if (pessoa.getNome() == null || pessoa.getNome().isBlank()) {
             throw new RegraNegocioException("Informe o nome.");
@@ -52,7 +43,6 @@ public class PessoaControle {
         pessoa.setEmail(validarEmail(pessoa.getEmail()));
 
         if (pessoa instanceof Cliente cliente) {
-            // Atendente e gerente cadastram clientes: é feito no balcão, na hora da venda.
             if (cliente.getDataNascimento() == null || cliente.getDataNascimento().isAfter(LocalDate.now())) {
                 throw new RegraNegocioException("Informe uma data de nascimento válida.");
             }
@@ -68,7 +58,6 @@ public class PessoaControle {
         }
     }
 
-    /** Cliente com compras não é excluído; funcionário com vendas é só desativado (veja PessoaDAO.excluir). */
     public void excluir(Pessoa pessoa) {
         logado.exigirGerente("excluir cadastros de pessoas");
         if (pessoa.getId() == logado.getId()) {
@@ -98,11 +87,9 @@ public class PessoaControle {
         if (!semSenha && senhaNova.length() < 6) {
             throw new RegraNegocioException("A senha precisa ter pelo menos 6 caracteres.");
         }
-        // Sem senha nova, o hash fica null e o banco mantém a senha atual.
         funcionario.setSenhaHash(semSenha ? null : LoginControle.gerarHash(senhaNova));
     }
 
-    /** Telefone é opcional; se vier, precisa ter DDD + 8 ou 9 dígitos. Volta no formato (46) 99999-9999. */
     private static String formatarTelefone(String valor) {
         String numeros = valor == null ? "" : valor.replaceAll("\\D", "");
         if (numeros.isEmpty()) {
@@ -115,7 +102,6 @@ public class PessoaControle {
         return "(" + numeros.substring(0, 2) + ") " + numeros.substring(2, meio) + "-" + numeros.substring(meio);
     }
 
-    /** E-mail é opcional; se vier, precisa ter o formato nome@dominio.com. */
     private static String validarEmail(String valor) {
         if (valor == null || valor.isBlank()) {
             return null;
@@ -127,7 +113,6 @@ public class PessoaControle {
         return email;
     }
 
-    /** Aceita CPF com ou sem pontuação, confere os dígitos verificadores e devolve só os números. */
     private static String limparCpf(String valor) {
         String cpf = valor == null ? "" : valor.replaceAll("\\D", "");
         if (!cpf.matches("\\d{11}") || cpf.chars().distinct().count() == 1) {

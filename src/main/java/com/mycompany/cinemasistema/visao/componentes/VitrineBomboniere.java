@@ -24,11 +24,6 @@ import javax.swing.JTabbedPane;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 
-/**
- * A bomboniere em cartões: uma aba por categoria (e "Todos"), um cartão por produto com
- * nome, preço, estoque e os botões − e +. Cada clique avisa quem usa a vitrine
- * (produto, +1 ou −1); a vitrine só mostra as quantidades que recebe em setQuantidades.
- */
 public class VitrineBomboniere extends JPanel {
 
     private static final int COLUNAS = 3;
@@ -43,7 +38,6 @@ public class VitrineBomboniere extends JPanel {
         add(abas, BorderLayout.CENTER);
     }
 
-    /** Chamado com o produto e +1 (botão +) ou −1 (botão −). */
     public void aoAlterar(BiConsumer<Produto, Integer> acao) {
         aoAlterar = acao;
     }
@@ -53,7 +47,6 @@ public class VitrineBomboniere extends JPanel {
         montar();
     }
 
-    /** Quantidade de cada produto já na venda, pelo id do produto. */
     public void setQuantidades(Map<Integer, Integer> quantidades) {
         this.quantidades = quantidades;
         montar();
@@ -82,8 +75,6 @@ public class VitrineBomboniere extends JPanel {
             Tema.suave(vazio);
             grade.add(vazio);
         }
-        // Os cartões ficam no topo com a altura natural, em vez de esticar para ocupar tudo,
-        // e acompanham a largura da área (sem barra de rolagem na horizontal).
         JPanel topo = new PainelLarguraDaJanela();
         topo.add(grade, BorderLayout.NORTH);
         JScrollPane rolagem = new JScrollPane(topo);
@@ -92,7 +83,6 @@ public class VitrineBomboniere extends JPanel {
         return rolagem;
     }
 
-    /** Painel que encolhe junto com a área visível na largura; na altura, rola normalmente. */
     private static final class PainelLarguraDaJanela extends JPanel implements javax.swing.Scrollable {
 
         PainelLarguraDaJanela() {
@@ -125,7 +115,6 @@ public class VitrineBomboniere extends JPanel {
         }
     }
 
-    /** Cor da faixa do cartão, por categoria. */
     public static Color corDaCategoria(Produto.Categoria categoria) {
         return switch (categoria) {
             case COMBO -> new Color(0x7C3AED);
@@ -135,7 +124,6 @@ public class VitrineBomboniere extends JPanel {
         };
     }
 
-    /** Um produto: faixa colorida, nome, preço, estoque e − quantidade +. */
     private final class CartaoProduto extends JPanel {
 
         private final Color corFaixa;
@@ -219,8 +207,7 @@ public class VitrineBomboniere extends JPanel {
             int h = getHeight() - 1;
             g2.setColor(UIManager.getColor("Table.background"));
             g2.fillRoundRect(0, 0, w, h, 16, 16);
-            // Faixa colorida no topo (apagada quando o produto está esgotado).
-            java.awt.Shape recorte = g2.getClip(); // respeita o recorte da área de rolagem
+            java.awt.Shape recorte = g2.getClip();
             g2.clipRect(0, 0, getWidth(), 6);
             g2.setColor(esgotado ? UIManager.getColor("Component.borderColor") : corFaixa);
             g2.fillRoundRect(0, 0, w, h, 16, 16);

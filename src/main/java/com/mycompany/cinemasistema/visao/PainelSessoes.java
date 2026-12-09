@@ -12,7 +12,6 @@ import java.util.List;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 
-/** Programação: sessões de cada filme, com acesso ao cadastro de salas. */
 public class PainelSessoes extends PainelLista<Sessao> {
 
     private static final String PROXIMAS = "Só as próximas";

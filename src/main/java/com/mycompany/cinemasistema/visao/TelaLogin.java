@@ -36,13 +36,8 @@ import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.KeyStroke;
 
-/**
- * Entrada no sistema: matrícula e senha. O cargo de quem entra define o que aparece no menu.
- * À esquerda, um painel com a identidade do cinema; à direita, o formulário.
- */
 public class TelaLogin extends JDialog {
 
-    /** Só a matrícula fica salva no computador (mesmo lugar do tema escuro); a senha nunca é guardada. */
     private static final Preferences PREFERENCIAS = Preferences.userNodeForPackage(TelaLogin.class);
     private static final String CHAVE_MATRICULA = "matriculaLembrada";
 
@@ -72,7 +67,6 @@ public class TelaLogin extends JDialog {
         if (!salva.isEmpty()) {
             matricula.setText(salva);
             lembrar.setSelected(true);
-            // Com a matrícula já preenchida, o cursor começa na senha.
             addWindowListener(new WindowAdapter() {
                 @Override
                 public void windowOpened(WindowEvent e) {
@@ -164,7 +158,6 @@ public class TelaLogin extends JDialog {
         }
     }
 
-    /** Grava ou apaga a matrícula conforme a caixa "Lembrar minha matrícula". */
     private void lembrarMatricula() {
         if (lembrar.isSelected()) {
             PREFERENCIAS.put(CHAVE_MATRICULA, matricula.getText().trim());
@@ -174,7 +167,6 @@ public class TelaLogin extends JDialog {
         try {
             PREFERENCIAS.flush();
         } catch (java.util.prefs.BackingStoreException e) {
-            // Se não der para gravar, a matrícula só não aparece preenchida na próxima vez.
         }
     }
 
@@ -183,13 +175,11 @@ public class TelaLogin extends JDialog {
         dispose();
     }
 
-    /** Abre a janela e espera. Devolve quem entrou, ou null se a pessoa cancelou ou fechou a janela. */
     public Funcionario exibir() {
         setVisible(true);
         return funcionario;
     }
 
-    /** Lado esquerdo: fundo azul com o nome do sistema e um desenho simples de poltronas de cinema. */
     private static final class PainelMarca extends JPanel {
 
         PainelMarca() {
@@ -234,7 +224,6 @@ public class TelaLogin extends JDialog {
             g.setPaint(new GradientPaint(0, 0, new Color(0x1E3A8A), w, h, new Color(0x2563EB)));
             g.fillRect(0, 0, w, h);
 
-            // A tela do cinema e algumas fileiras de poltronas, bem discretas, na parte de baixo.
             int base = h - 250;
             g.setColor(new Color(255, 255, 255, 60));
             g.fillRoundRect(48, base, w - 96, 8, 8, 8);

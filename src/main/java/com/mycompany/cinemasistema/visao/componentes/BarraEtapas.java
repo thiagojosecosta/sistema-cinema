@@ -9,10 +9,6 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
-/**
- * Barra com as etapas de um processo: "1 Sessão › 2 Poltronas › ...".
- * A etapa atual fica azul; as concluídas ficam em verde. Clicar numa etapa avisa quem usa a barra.
- */
 public class BarraEtapas extends JPanel {
 
     private final List<JButton> botoes = new ArrayList<>();
@@ -24,7 +20,6 @@ public class BarraEtapas extends JPanel {
         super(new FlowLayout(FlowLayout.LEFT, 4, 0));
     }
 
-    /** Define os nomes das etapas, na ordem. */
     public void setEtapas(String... nomes) {
         removeAll();
         botoes.clear();
@@ -55,7 +50,6 @@ public class BarraEtapas extends JPanel {
         atualizarEstilos();
     }
 
-    /** Marca quais etapas já estão feitas (ex.: sessão escolhida, poltronas escolhidas). */
     public void setConcluidas(boolean... feitas) {
         concluidas = feitas.clone();
         atualizarEstilos();
@@ -88,7 +82,7 @@ public class BarraEtapas extends JPanel {
     public void updateUI() {
         super.updateUI();
         if (botoes != null) {
-            atualizarEstilos(); // a cor de "concluída" muda entre o tema claro e o escuro
+            atualizarEstilos();
         }
     }
 

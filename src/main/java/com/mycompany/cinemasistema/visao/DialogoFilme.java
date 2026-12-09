@@ -10,11 +10,6 @@ import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
 
-/**
- * Formulário para cadastrar ou editar um filme, feito no GUI Builder do NetBeans.
- * A tela só coleta os dados: quem valida e salva é o FilmeControle (recebido em "salvar").
- * Se o controlador recusar, a mensagem aparece aqui e a janela continua aberta.
- */
 public class DialogoFilme extends javax.swing.JDialog {
 
     private final Filme existente;
@@ -57,7 +52,6 @@ public class DialogoFilme extends javax.swing.JDialog {
         setLocationRelativeTo(getOwner());
     }
 
-    /** Abre a janela e espera. Devolve true se o filme foi salvo. */
     public boolean exibir() {
         setVisible(true);
         return resultado != null;

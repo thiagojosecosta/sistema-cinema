@@ -27,12 +27,6 @@ import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.UIManager;
 
-/**
- * Molde dos formulários (novo/editar): título, campos com texto de ajuda e
- * mensagem de erro logo abaixo de cada um, botões Cancelar e confirmar.
- * Enter confirma, Esc cancela. Se der erro ao salvar, a janela continua
- * aberta com o que foi digitado.
- */
 public abstract class DialogoFormulario extends JDialog {
 
     private static final int LARGURA_MENSAGEM = 300;
@@ -91,7 +85,6 @@ public abstract class DialogoFormulario extends JDialog {
         return adicionarCampo(rotulo, componente, ajuda, true);
     }
 
-    /** Adiciona uma linha: rótulo à esquerda, campo à direita e, embaixo dele, ajuda ou erro. */
     protected Campo adicionarCampo(String rotulo, JComponent componente, String ajuda, boolean esticar) {
         JLabel rotuloCampo = new JLabel(rotulo);
         rotuloCampo.setLabelFor(componente);
@@ -127,17 +120,14 @@ public abstract class DialogoFormulario extends JDialog {
         return campo;
     }
 
-    /** Chamar no fim do construtor da subclasse. */
     protected void finalizarLayout() {
         pack();
         setMinimumSize(new Dimension(Math.max(getWidth(), 480), getHeight()));
         setLocationRelativeTo(getOwner());
     }
 
-    /** Confere os campos e marca os erros. Devolve true se está tudo certo. */
     protected abstract boolean validar();
 
-    /** Salva. Pode lançar exceção com mensagem para o usuário; a janela continua aberta. */
     protected abstract void confirmar();
 
     private void tentarConfirmar() {
@@ -159,13 +149,11 @@ public abstract class DialogoFormulario extends JDialog {
         }
     }
 
-    /** Abre a janela e espera. Devolve true se o usuário salvou. */
     public boolean exibir() {
         setVisible(true);
         return confirmado;
     }
 
-    /** Um campo do formulário com seu rótulo e a linha de mensagem abaixo. */
     public static final class Campo {
 
         private final JLabel rotulo;

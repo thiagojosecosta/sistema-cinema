@@ -15,11 +15,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-/**
- * Mapa de poltronas de uma sessão (componente novo, criado para o cinema).
- * A tela do cinema fica no alto; cada fileira (A, B, C...) é uma linha de botões.
- * Livre: botão normal · Ocupada: vermelho e desligado · Escolhida nesta venda: azul.
- */
 public class MapaPoltronas extends JPanel {
 
     private final JLabel telaCinema = new JLabel("TELA", SwingConstants.CENTER);
@@ -47,7 +42,6 @@ public class MapaPoltronas extends JPanel {
         this.aoClicar = acao;
     }
 
-    /** Mostra só uma mensagem no lugar das poltronas. */
     public void limpar(String mensagem) {
         grade.removeAll();
         aviso.setText(mensagem);
@@ -56,7 +50,6 @@ public class MapaPoltronas extends JPanel {
         repaint();
     }
 
-    /** Desenha as poltronas da sala com a situação de cada uma. */
     public void mostrar(Sala sala, Set<String> ocupadas, Set<String> escolhidas) {
         grade.removeAll();
         GridBagConstraints g = new GridBagConstraints();
@@ -72,7 +65,6 @@ public class MapaPoltronas extends JPanel {
             for (int numero = 1; numero <= sala.getPoltronasPorFileira(); numero++) {
                 String poltrona = letra + String.valueOf(numero);
                 g.gridx = numero;
-                // Corredor no meio da fileira
                 if (numero == sala.getPoltronasPorFileira() / 2 + 1 && sala.getPoltronasPorFileira() > 6) {
                     g.insets = new Insets(2, 18, 2, 2);
                 }

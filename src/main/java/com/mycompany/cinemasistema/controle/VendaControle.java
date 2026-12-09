@@ -18,13 +18,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * A operação principal do cinema. A venda é montada em etapas, como no balcão:
- * sessão e poltronas → cliente (CPF, opcional) → bomboniere → pagamento.
- * Dá para vender só ingressos, só bomboniere ou os dois.
- * Enquanto não é finalizada, a venda fica só na memória; ao finalizar, tudo é
- * gravado de uma vez numa transação (VendaDAO.registrar).
- */
 public class VendaControle {
 
     private final Funcionario logado;
@@ -35,12 +28,10 @@ public class VendaControle {
         this.logado = logado;
     }
 
-    /** Começa uma venda nova, feita pelo funcionário logado. */
     public Venda iniciarVenda() {
         return new Venda(null, logado, null);
     }
 
-    /** Etapa 1: escolhe uma poltrona da sessão. O preço sai da sessão (meia = metade). */
     public Ingresso adicionarIngresso(Venda venda, Sessao sessao, String poltrona, Ingresso.Tipo tipo) {
         if (sessao == null) {
             throw new RegraNegocioException("Escolha a sessão.");
@@ -71,7 +62,6 @@ public class VendaControle {
         venda.setTotal(venda.calcularTotal());
     }
 
-    /** Etapa 2 (opcional): o cliente, encontrado pelo CPF (PessoaControle.buscarClientePorCpf). */
     public void definirCliente(Venda venda, Cliente cliente) {
         if (cliente == null || cliente.getId() == 0) {
             throw new RegraNegocioException("Escolha um cliente cadastrado.");
@@ -79,15 +69,10 @@ public class VendaControle {
         venda.setCliente(cliente);
     }
 
-    /** Tira o cliente da venda: ela segue sem identificação. */
     public void removerCliente(Venda venda) {
         venda.setCliente(null);
     }
 
-    /**
-     * Sem cliente identificado não dá para saber a idade: devolve os filmes da venda que não são
-     * livres, para o atendente conferir o documento antes de finalizar. Com cliente, a lista é vazia.
-     */
     public List<String> filmesParaConferirIdade(Venda venda) {
         List<String> filmes = new ArrayList<>();
         if (venda.getCliente() == null) {
@@ -102,7 +87,6 @@ public class VendaControle {
         return filmes;
     }
 
-    /** Etapa 3: Bomboniere. O mesmo produto adicionado de novo soma na quantidade. */
     public void adicionarItem(Venda venda, Produto produto, int quantidade) {
         if (produto == null) {
             throw new RegraNegocioException("Escolha o produto.");
@@ -128,7 +112,6 @@ public class VendaControle {
         }
     }
 
-    /** Tira uma unidade do produto da venda; com a última, o item sai da venda. */
     public void diminuirItem(Venda venda, Produto produto) {
         for (ItemBomboniere item : venda.getItensBomboniere()) {
             if (item.getProduto().getId() == produto.getId()) {
@@ -148,17 +131,6 @@ public class VendaControle {
         venda.setTotal(venda.calcularTotal());
     }
 
-    /**
-     * Etapa 4: confere tudo e grava. Regras:
-     * <ul>
-     * <li>precisa de pelo menos um item (ingresso ou bomboniere) e da forma de pagamento;</li>
-     * <li>as sessões ainda não podem ter começado;</li>
-     * <li>com cliente, ele precisa ter idade para a classificação do filme;</li>
-     * <li>sem cliente, o atendente confirma que conferiu o documento (idadeConferida)
-     * para filmes que não são livres, e não há meia-entrada;</li>
-     * <li>meia-entrada é pessoal: só para estudante ou 60+, e uma por sessão.</li>
-     * </ul>
-     */
     public void finalizar(Venda venda, Venda.FormaPagamento formaPagamento, boolean idadeConferida) {
         Cliente cliente = venda.getCliente();
         if (venda.getIngressos().isEmpty() && venda.getItensBomboniere().isEmpty()) {
@@ -210,15 +182,10 @@ public class VendaControle {
         return vendaDAO.listar();
     }
 
-    /** Carrega os ingressos e os itens da venda (para a tela de detalhes e o cancelamento). */
     public void carregarItens(Venda venda) {
         vendaDAO.carregarItens(venda);
     }
 
-    /**
-     * Encerramento da operação: cancela a venda, libera as poltronas e devolve os
-     * produtos ao estoque. Só o gerente cancela, e só antes de a sessão começar.
-     */
     public void cancelar(Venda venda) {
         logado.exigirGerente("cancelar vendas");
         if (venda.isCancelada()) {
@@ -234,14 +201,10 @@ public class VendaControle {
         vendaDAO.cancelar(venda);
     }
 
-    // ---------- Relatórios ----------
-
-    /** Para a tela inicial (todos): sessões que ainda vão começar hoje, ingressos e faturamento de hoje. */
     public Object[] resumoDeHoje() {
         return vendaDAO.resumoDeHoje();
     }
 
-    /** Período dos relatórios do gerente, contado a partir de hoje. */
     public enum Periodo {
         HOJE("Hoje"),
         SETE_DIAS("Últimos 7 dias"),
@@ -274,31 +237,26 @@ public class VendaControle {
         }
     }
 
-    /** Título, ingressos, meias, faturamento. */
     public List<Object[]> faturamentoPorFilme(Periodo periodo) {
         logado.exigirGerente("ver os relatórios");
         return vendaDAO.faturamentoPorFilme(periodo.inicio(), periodo.fim());
     }
 
-    /** Produto, categoria, quantidade vendida, faturamento, estoque atual. */
     public List<Object[]> faturamentoBomboniere(Periodo periodo) {
         logado.exigirGerente("ver os relatórios");
         return vendaDAO.faturamentoBomboniere(periodo.inicio(), periodo.fim());
     }
 
-    /** Dia, quantidade de vendas, faturamento. */
     public List<Object[]> faturamentoDiario(Periodo periodo) {
         logado.exigirGerente("ver os relatórios");
         return vendaDAO.faturamentoDiario(periodo.inicio(), periodo.fim());
     }
 
-    /** Quantidade e valor das vendas canceladas no período. */
     public Object[] canceladas(Periodo periodo) {
         logado.exigirGerente("ver os relatórios");
         return vendaDAO.canceladas(periodo.inicio(), periodo.fim());
     }
 
-    /** Quem está usando o sistema (o relatório impresso mostra quem emitiu). */
     public Funcionario getLogado() {
         return logado;
     }

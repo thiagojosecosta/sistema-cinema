@@ -46,11 +46,6 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
-/**
- * Janela principal: menu lateral, a tela escolhida no centro e a barra de status embaixo
- * (mesmo molde da TelaPrincipal do sistema-biblioteca). O menu mostra só as telas que o
- * cargo do funcionário permite: o atendente vende e cadastra clientes; o gerente vê tudo.
- */
 public class TelaPrincipal extends JFrame {
 
     public static final String INICIO = "inicio";
@@ -75,7 +70,6 @@ public class TelaPrincipal extends JFrame {
     private final BarraStatus barraStatus = new BarraStatus();
     private String telaAtual = INICIO;
 
-    // As telas pedem tudo aos controladores; nenhuma acessa o banco.
     private final FilmeControle filmeControle;
     private final SessaoControle sessaoControle;
     private final PessoaControle pessoaControle;
@@ -131,7 +125,6 @@ public class TelaPrincipal extends JFrame {
         raiz.add(barraStatus, BorderLayout.SOUTH);
         setContentPane(raiz);
 
-        // F5 vem antes de qualquer componente (tabela, campo de busca...), sempre que esta janela estiver ativa.
         KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(teclaAtualizar);
         atalho(KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK), "novo",
                 () -> paineis.get(telaAtual).acionarPrincipal());
@@ -204,7 +197,6 @@ public class TelaPrincipal extends JFrame {
         quem.add(cargo);
         rodape.add(quem);
         estiloRodape(sair);
-        // Vermelho ao passar o mouse: avisa que o botão encerra a sessão.
         sair.putClientProperty(FlatClientProperties.STYLE, "hoverBackground: #DC2626; hoverForeground: #FFFFFF;"
                 + "hoverBorderColor: #DC2626; pressedBackground: #B91C1C; pressedForeground: #FFFFFF");
         rodape.add(sair);
@@ -237,7 +229,6 @@ public class TelaPrincipal extends JFrame {
                 () -> mostrar(chave));
     }
 
-    /** Item do menu: botão com moldura; o da tela aberta fica azul. */
     private static void estiloMenu(JToggleButton botao) {
         Tema.destacarQuandoLigado(botao, "margin: 8,12,8,12; font: +1");
         botao.setHorizontalAlignment(SwingConstants.LEFT);
@@ -246,7 +237,6 @@ public class TelaPrincipal extends JFrame {
         botao.setMaximumSize(new Dimension(Integer.MAX_VALUE, botao.getPreferredSize().height + 8));
     }
 
-    /** F5 atualiza os dados. Fica fora dos atalhos normais para não depender de qual componente está com o foco. */
     private final KeyEventDispatcher teclaAtualizar = evento -> {
         if (evento.getID() == KeyEvent.KEY_PRESSED && evento.getKeyCode() == KeyEvent.VK_F5 && isActive()) {
             atualizarComAviso();
@@ -261,11 +251,6 @@ public class TelaPrincipal extends JFrame {
         super.dispose();
     }
 
-    /**
-     * Tudo o que fica acima da barra de status. Com a janela maior que o tamanho mínimo, acompanha a
-     * janela (as telas se esticam); com a janela menor, ganha barras de rolagem em vez de espremer os
-     * componentes uns por cima dos outros (alguns gerenciadores de janela ignoram o tamanho mínimo).
-     */
     private static final class AreaRolavel extends JPanel implements Scrollable {
 
         private static final Dimension MINIMO = new Dimension(1100, 640);
@@ -305,7 +290,6 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
-    /** Botões do rodapé do menu: com borda, para não se confundirem com os itens do menu. */
     private static void estiloRodape(AbstractButton botao) {
         botao.setHorizontalAlignment(SwingConstants.CENTER);
         botao.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -334,7 +318,6 @@ public class TelaPrincipal extends JFrame {
         SwingUtilities.invokeLater(() -> paineis.get(chave).focarBusca());
     }
 
-    /** Recarrega todas as telas a partir dos controladores. Devolve false se o banco falhou. */
     public boolean atualizarTudo() {
         try {
             recarregar.forEach(Runnable::run);
@@ -352,10 +335,6 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
-    /**
-     * Executa um pedido ao controlador mostrando qualquer problema de forma amigável:
-     * regra de negócio vira aviso; falha de banco vira erro. Devolve true se deu certo.
-     */
     public boolean executar(Runnable acao) {
         try {
             acao.run();
@@ -372,18 +351,15 @@ public class TelaPrincipal extends JFrame {
         return logado;
     }
 
-    /** Leva para a tela de venda já com a sessão escolhida (usado pelo Início). */
     public void venderSessao(com.mycompany.cinemasistema.modelo.Sessao sessao) {
         mostrar(VENDER);
         painelVenda.selecionarSessao(sessao);
     }
 
-    /** Confirma na barra de status o que acabou de acontecer. */
     public void informar(String mensagem) {
         barraStatus.mostrar(mensagem);
     }
 
-    /** Uma regra impediu a ação: explica o motivo. */
     public void mostrarAviso(String mensagem) {
         JOptionPane.showMessageDialog(this, Formato.html(mensagem, 380), "Não foi possível concluir",
                 JOptionPane.WARNING_MESSAGE);
@@ -393,10 +369,6 @@ public class TelaPrincipal extends JFrame {
         JOptionPane.showMessageDialog(this, Formato.html(mensagem, 420), "Erro", JOptionPane.ERROR_MESSAGE);
     }
 
-    /**
-     * Pede confirmação com botões que dizem o que vai acontecer (ex.: "Excluir"
-     * e "Cancelar"), em vez de "Sim" e "Não". Cancelar é o padrão.
-     */
     public boolean confirmar(String titulo, String mensagem, String textoAcao, boolean destrutivo) {
         Object[] opcoes = {textoAcao, "Cancelar"};
         int escolha = JOptionPane.showOptionDialog(this, Formato.html(mensagem, 380), titulo,

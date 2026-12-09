@@ -23,21 +23,13 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.KeyStroke;
 
-/**
- * Comprovante da venda no formato de cupom de cinema: um bloco por ingresso (filme, sala,
- * dia e hora, poltrona), a bomboniere, o total e a forma de pagamento. Abre ao finalizar a
- * venda e na tela Vendas (para reimprimir). "Imprimir" usa a janela de impressão do sistema,
- * que também permite gerar um PDF.
- */
 public class DialogoComprovante extends JDialog {
 
-    /** Largura do cupom, em caracteres (como numa impressora de cupom). */
     private static final int LARGURA = 38;
 
     private final JTextArea cupom = new JTextArea();
     private final TelaPrincipal tela;
 
-    /** @param titulo frase no topo da janela, ex.: "Venda nº 128 finalizada · R$ 132,00" */
     public DialogoComprovante(TelaPrincipal tela, Venda venda, String titulo) {
         super(tela, "Comprovante · venda nº " + venda.getId(), true);
         this.tela = tela;
@@ -48,13 +40,11 @@ public class DialogoComprovante extends JDialog {
         cupom.setText(montarTexto(venda));
         cupom.setEditable(false);
         cupom.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
-        // Papel branco e letra preta nos dois temas, como o cupom impresso.
         cupom.setBackground(Color.WHITE);
         cupom.setForeground(Color.BLACK);
         cupom.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
-        cupom.setFocusable(false); // só leitura: sem cursor piscando no papel
+        cupom.setFocusable(false);
         cupom.getCaret().setVisible(false);
-        // O papel ocupa a janela toda e o cupom fica centralizado nele (no alto, no meio da largura).
         JPanel papel = new JPanel(new java.awt.GridBagLayout());
         papel.setBackground(Color.WHITE);
         java.awt.GridBagConstraints centro = new java.awt.GridBagConstraints();
@@ -83,7 +73,6 @@ public class DialogoComprovante extends JDialog {
         conteudo.add(botoes, BorderLayout.SOUTH);
         setContentPane(conteudo);
 
-        // Enter e Esc fecham: o caixa segue para a próxima venda. Ctrl+P imprime.
         for (int tecla : new int[]{KeyEvent.VK_ESCAPE, KeyEvent.VK_ENTER}) {
             getRootPane().registerKeyboardAction(e -> dispose(),
                     KeyStroke.getKeyStroke(tecla, 0), JComponent.WHEN_IN_FOCUSED_WINDOW);
@@ -97,7 +86,7 @@ public class DialogoComprovante extends JDialog {
 
     private void imprimir() {
         try {
-            if (cupom.print()) { // abre a janela de impressão do sistema
+            if (cupom.print()) {
                 tela.informar("Comprovante enviado para impressão.");
             }
         } catch (PrinterException e) {
@@ -105,7 +94,6 @@ public class DialogoComprovante extends JDialog {
         }
     }
 
-    /** O texto do cupom, linha a linha. */
     public static String montarTexto(Venda venda) {
         StringBuilder t = new StringBuilder();
         centro(t, "CINEMA");
@@ -148,7 +136,6 @@ public class DialogoComprovante extends JDialog {
         return t.toString();
     }
 
-    /** Texto à esquerda e à direita na mesma linha; se não couber, a direita desce para a linha de baixo. */
     private static void par(StringBuilder t, String esquerda, String direita) {
         int espaco = LARGURA - esquerda.length() - direita.length();
         if (espaco >= 1) {

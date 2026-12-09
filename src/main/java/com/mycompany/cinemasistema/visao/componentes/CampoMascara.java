@@ -21,14 +21,6 @@ import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
 
-/**
- * Campo de texto com máscara (componente novo, feito para o cinema).
- *
- * A cada tecla, um DocumentFilter refaz o texto no formato do tipo escolhido: o usuário digita
- * só os números e a pontuação aparece sozinha (CPF, data, hora, telefone, dinheiro), ou o campo
- * recusa o que não cabe ali (letras no nome, espaços no e-mail...).
- * As regras de verdade continuam no controlador; a máscara só evita erro de digitação.
- */
 public class CampoMascara extends JTextField {
 
     public enum Tipo {
@@ -51,7 +43,6 @@ public class CampoMascara extends JTextField {
             this.colunas = colunas;
         }
 
-        /** Tipos em que só os números contam (o resto é pontuação da máscara). */
         private boolean numerico() {
             return this == CPF || this == DATA || this == HORA || this == TELEFONE || this == DINHEIRO;
         }
@@ -65,7 +56,6 @@ public class CampoMascara extends JTextField {
 
     private Tipo tipo;
 
-    /** Usado pelo GUI Builder do NetBeans (que precisa de um construtor sem parâmetros). */
     public CampoMascara() {
         this(Tipo.NOME);
     }
@@ -95,15 +85,11 @@ public class CampoMascara extends JTextField {
         setText(getText());
     }
 
-    // ------------------------------------------------------------------ leitura dos valores
-
-    /** O texto sem espaços nas pontas, ou null se o campo estiver vazio. */
     public String getTexto() {
         String texto = getText().strip();
         return texto.isEmpty() ? null : texto;
     }
 
-    /** Só os números digitados (útil para CPF e telefone). */
     public String getDigitos() {
         return getText().replaceAll("\\D", "");
     }
@@ -112,7 +98,6 @@ public class CampoMascara extends JTextField {
         return getText().isBlank();
     }
 
-    /** Se o que foi digitado está completo e no formato do tipo. */
     public boolean isCompleto() {
         return switch (tipo) {
             case CPF -> getDigitos().length() == 11;
@@ -126,7 +111,6 @@ public class CampoMascara extends JTextField {
         };
     }
 
-    /** A data digitada, ou null se estiver incompleta ou não existir (ex.: 31/02). */
     public LocalDate getData() {
         try {
             return LocalDate.parse(getText(), FORMATO_DATA);
@@ -151,7 +135,6 @@ public class CampoMascara extends JTextField {
         setText(hora == null ? "" : FORMATO_HORA.format(hora));
     }
 
-    /** O valor em reais, ou null se o campo estiver vazio. */
     public BigDecimal getValor() {
         String digitos = getDigitos();
         return digitos.isEmpty() ? null : new BigDecimal(digitos).movePointLeft(2);
@@ -161,9 +144,6 @@ public class CampoMascara extends JTextField {
         setText(valor == null ? "" : valor.setScale(2, RoundingMode.HALF_UP).unscaledValue().toString());
     }
 
-    // ------------------------------------------------------------------ formatação
-
-    /** Refaz o texto no formato do tipo. */
     private String formatar(String texto) {
         return switch (tipo) {
             case CPF, DATA, HORA -> aplicarMascara(texto.replaceAll("\\D", ""), tipo.mascara);
@@ -175,7 +155,6 @@ public class CampoMascara extends JTextField {
         };
     }
 
-    /** Coloca os números nos '#' da máscara; a pontuação só aparece quando vem um número depois dela. */
     private static String aplicarMascara(String digitos, String mascara) {
         StringBuilder saida = new StringBuilder();
         int i = 0;
@@ -188,7 +167,6 @@ public class CampoMascara extends JTextField {
         return saida.toString();
     }
 
-    /** (46) 3333-4444 para fixo e (46) 99999-4444 para celular. */
     private static String formatarTelefone(String d) {
         if (d.isEmpty()) {
             return "";
@@ -204,7 +182,6 @@ public class CampoMascara extends JTextField {
         return "(" + d.substring(0, 2) + ") " + resto;
     }
 
-    /** Os números entram pela direita, como na maquininha: 2, 28, 2,80, 28,00. */
     private static String formatarDinheiro(String digitos) {
         if (digitos.isEmpty()) {
             return "";
@@ -222,7 +199,6 @@ public class CampoMascara extends JTextField {
         return texto.length() > tamanho ? texto.substring(0, tamanho) : texto;
     }
 
-    /** "ana BEATRIZ da rocha" vira "Ana Beatriz da Rocha". */
     static String capitalizar(String nome) {
         String[] partes = nome.strip().toLowerCase().split(" +");
         StringBuilder saida = new StringBuilder();
@@ -238,12 +214,10 @@ public class CampoMascara extends JTextField {
         return saida.toString();
     }
 
-    /** O que conta para posicionar o cursor: nos tipos numéricos, só os números. */
     private boolean conta(char c) {
         return !tipo.numerico() || Character.isDigit(c);
     }
 
-    /** Intercepta tudo o que entra no campo (digitação, colar, setText) e devolve já formatado. */
     private final class Filtro extends DocumentFilter {
 
         @Override
@@ -263,7 +237,6 @@ public class CampoMascara extends JTextField {
             String atual = fb.getDocument().getText(0, fb.getDocument().getLength());
             String inserido = texto == null ? "" : texto;
 
-            // Backspace em cima de um ponto ou traço da máscara: apaga também o número antes dele.
             if (inserido.isEmpty() && tamanho > 0 && tipo.numerico() && posicao > 0
                     && atual.substring(posicao, posicao + tamanho).chars().noneMatch(Character::isDigit)) {
                 int anterior = posicao - 1;
@@ -277,14 +250,13 @@ public class CampoMascara extends JTextField {
             String novo = atual.substring(0, posicao) + inserido + atual.substring(posicao + tamanho);
             String formatado = formatar(novo);
             if (formatado.equals(atual) && !inserido.isEmpty()) {
-                Toolkit.getDefaultToolkit().beep(); // caractere recusado ou campo cheio
+                Toolkit.getDefaultToolkit().beep();
                 return;
             }
             fb.replace(0, atual.length(), formatado, atributos);
             posicionarCursor(novo.substring(0, posicao + inserido.length()), formatado);
         }
 
-        /** Põe o cursor logo depois do que acabou de ser digitado, mesmo com a pontuação nova no meio. */
         private void posicionarCursor(String antesDoCursor, String formatado) {
             int posicao;
             if (tipo == Tipo.DINHEIRO) {

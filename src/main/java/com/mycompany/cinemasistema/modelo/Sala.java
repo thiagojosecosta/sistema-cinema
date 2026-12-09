@@ -62,7 +62,6 @@ public class Sala {
         return fileiras * poltronasPorFileira;
     }
 
-    /** A poltrona (ex.: "C7") existe nesta sala? Fileiras de A em diante. */
     public boolean temPoltrona(String poltrona) {
         if (poltrona == null || !poltrona.matches("[A-Z][1-9][0-9]?")) {
             return false;

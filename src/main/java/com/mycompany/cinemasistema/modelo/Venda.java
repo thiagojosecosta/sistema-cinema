@@ -86,7 +86,6 @@ public class Venda {
         this.cliente = cliente;
     }
 
-    /** Nome para as telas: a venda pode ser feita sem identificar o cliente. */
     public String getNomeCliente() {
         return cliente == null ? "Não identificado" : cliente.getNome();
     }
@@ -157,7 +156,6 @@ public class Venda {
         total = calcularTotal();
     }
 
-    /** Total = soma dos ingressos + soma dos itens da bomboniere. */
     public BigDecimal calcularTotal() {
         BigDecimal soma = BigDecimal.ZERO;
         for (Ingresso ingresso : ingressos) {

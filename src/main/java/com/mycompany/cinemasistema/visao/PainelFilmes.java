@@ -8,10 +8,6 @@ import com.mycompany.cinemasistema.visao.componentes.TabelaPadrao.Coluna;
 import com.mycompany.cinemasistema.visao.componentes.Tema;
 import java.util.List;
 
-/**
- * Listagem dos filmes (entidade principal), feita no GUI Builder do NetBeans: abra a aba
- * Design para mudar o layout. O visual segue o das telas de lista do sistema-biblioteca.
- */
 public class PainelFilmes extends javax.swing.JPanel implements Painel {
 
     private final TelaPrincipal tela;
@@ -25,7 +21,6 @@ public class PainelFilmes extends javax.swing.JPanel implements Painel {
         configurar();
     }
 
-    /** O que o GUI Builder não faz: estilos do tema, colunas da tabela e busca enquanto digita. */
     private void configurar() {
         Tema.fonte(rotuloTitulo, "h1");
         Tema.suave(rotuloResumo);

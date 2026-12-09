@@ -14,7 +14,6 @@ public class FilmeDAO {
 
     private static final String COLUNAS = "f.id_filme, f.titulo, f.genero, f.duracao_minutos, f.classificacao, f.sinopse, f.situacao";
 
-    /** Insere o filme e preenche o id. */
     public void inserir(Filme filme) {
         String sql = "INSERT INTO filme (titulo, genero, duracao_minutos, classificacao, sinopse, situacao) "
                 + "VALUES (?, ?, ?, ?::classificacao, ?, ?::situacao_filme)";
@@ -60,7 +59,6 @@ public class FilmeDAO {
         return filmes;
     }
 
-    /** Devolve o filme com esse id, ou null se não existir. */
     public Filme buscarPorId(int id) {
         String sql = "SELECT " + COLUNAS + " FROM filme f WHERE f.id_filme = ?";
         try (Connection conexao = ConexaoBanco.obterConexao();
@@ -98,7 +96,6 @@ public class FilmeDAO {
         ps.setString(6, filme.getSituacao().name());
     }
 
-    /** Monta o filme a partir de uma linha com as COLUNAS (usado também pelo SessaoDAO). */
     static Filme montar(ResultSet rs) throws SQLException {
         Filme filme = new Filme(rs.getString("titulo"), rs.getString("genero"), rs.getInt("duracao_minutos"),
                 Filme.Classificacao.valueOf(rs.getString("classificacao")));

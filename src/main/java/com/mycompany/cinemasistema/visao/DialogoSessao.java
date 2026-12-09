@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.function.Consumer;
 import javax.swing.JComboBox;
 
-/** Formulário de sessão: filme, sala, data, horário e preço da inteira (a meia é metade). */
 public class DialogoSessao extends DialogoFormulario {
 
     private final JComboBox<Filme> filme;
@@ -87,7 +86,6 @@ public class DialogoSessao extends DialogoFormulario {
         return resultado;
     }
 
-    /** Seleciona no combo o item com esse id (os objetos da lista são outros, vindos do banco). */
     private static <T> void selecionar(JComboBox<T> combo, int id) {
         for (int i = 0; i < combo.getItemCount(); i++) {
             Object item = combo.getItemAt(i);

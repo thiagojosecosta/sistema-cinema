@@ -6,11 +6,6 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import org.postgresql.util.PSQLException;
 
-/**
- * Abre conexões com o PostgreSQL. Cada operação abre a sua conexão e a fecha
- * no fim (try-with-resources), então não existe uma conexão única compartilhada.
- * Os dados de acesso vêm do arquivo .env, que fica fora do Git.
- */
 public class ConexaoBanco {
 
     private static final Dotenv DOTENV = Dotenv.configure().ignoreIfMissing().load();
@@ -18,13 +13,9 @@ public class ConexaoBanco {
     private static final String URL = valor("CINEMA_DB_URL", "jdbc:postgresql://localhost:5432/cinema?currentSchema=cinema");
     private static final String USUARIO = valor("CINEMA_DB_USUARIO", "cinema_user");
 
-    /** Código do PostgreSQL para valor repetido em coluna UNIQUE. */
     static final String VIOLACAO_UNICA = "23505";
-    /** Código do PostgreSQL para registro ainda usado por outra tabela. */
     static final String VIOLACAO_CHAVE_ESTRANGEIRA = "23503";
-    /** Código do PostgreSQL para CHECK que não foi respeitado. */
     static final String VIOLACAO_CHECK = "23514";
-    /** Código do RAISE EXCEPTION dos triggers (02_funcoes.sql). */
     static final String ERRO_TRIGGER = "P0001";
 
     private ConexaoBanco() {
@@ -38,14 +29,12 @@ public class ConexaoBanco {
         return DriverManager.getConnection(URL, USUARIO, senha);
     }
 
-    /** Erro de banco com uma mensagem que o usuário final entende. */
     static RuntimeException falha(String acao, SQLException e) {
         return new RuntimeException("Não foi possível " + acao + ".\n"
                 + "Confira se o banco de dados está ligado e tente de novo.\n\n"
                 + "Detalhe: " + e.getMessage(), e);
     }
 
-    /** Mensagem do RAISE EXCEPTION de um trigger, sem o prefixo "ERROR:" e sem detalhes técnicos. */
     static String mensagemTrigger(SQLException e) {
         if (e instanceof PSQLException erro && erro.getServerErrorMessage() != null) {
             return erro.getServerErrorMessage().getMessage();

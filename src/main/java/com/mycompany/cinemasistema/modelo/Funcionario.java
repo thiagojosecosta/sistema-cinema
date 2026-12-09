@@ -2,10 +2,6 @@ package com.mycompany.cinemasistema.modelo;
 
 public class Funcionario extends Pessoa {
 
-    /**
-     * Cargo do funcionário: o gerente pode tudo; o atendente vende e cadastra clientes.
-     * No banco, o cargo fica na coluna tipo da tabela pessoa.
-     */
     public enum Cargo {
 
         ATENDENTE("Atendente"),
@@ -79,10 +75,6 @@ public class Funcionario extends Pessoa {
         return cargo == null ? "Funcionário" : cargo.getDescricao();
     }
 
-    /**
-     * Barra a ação se o funcionário não for gerente.
-     * Ex.: logado.exigirGerente("cancelar vendas") → "Apenas o gerente pode cancelar vendas."
-     */
     public void exigirGerente(String acao) {
         if (cargo != Cargo.GERENTE) {
             throw new RegraNegocioException("Apenas o gerente pode " + acao + ".");

@@ -13,7 +13,6 @@ import javax.swing.JTextField;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
-/** Campo de busca com lupa, texto de exemplo e botão para limpar. Filtra enquanto digita. */
 public class CampoBusca extends JTextField {
 
     public CampoBusca() {

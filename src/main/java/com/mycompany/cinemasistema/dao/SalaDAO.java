@@ -98,7 +98,6 @@ public class SalaDAO {
         return ConexaoBanco.falha(acao, e);
     }
 
-    /** Monta a sala a partir de uma linha com as COLUNAS (usado também pelo SessaoDAO). */
     static Sala montar(ResultSet rs) throws SQLException {
         Sala sala = new Sala(rs.getInt("numero"), rs.getString("tipo"), rs.getInt("fileiras"),
                 rs.getInt("poltronas_por_fileira"));

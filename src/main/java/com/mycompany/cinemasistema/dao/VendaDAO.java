@@ -18,7 +18,6 @@ import java.util.List;
 
 public class VendaDAO {
 
-    /** Venda com o cliente (LEFT JOIN: pode não ter) e o funcionário (as colunas do funcionário têm apelido para não repetir nome/cpf). */
     private static final String SELECT = "SELECT v.id_venda, v.data_hora, v.forma_pagamento, v.situacao, v.total, "
             + "c.id_pessoa, c.tipo, c.nome, c.cpf, c.telefone, c.email, c.data_nascimento, c.estudante, "
             + "c.matricula, c.senha_hash, c.turno, "
@@ -26,10 +25,6 @@ public class VendaDAO {
             + "FROM venda v LEFT JOIN pessoa c ON c.id_pessoa = v.id_cliente "
             + "JOIN pessoa fu ON fu.id_pessoa = v.id_funcionario ";
 
-    /**
-     * Grava a venda inteira numa transação: a venda, os ingressos, os itens da
-     * bomboniere e a baixa no estoque. Se qualquer parte falhar, nada é gravado (ROLLBACK).
-     */
     public void registrar(Venda venda) {
         try (Connection conexao = ConexaoBanco.obterConexao()) {
             conexao.setAutoCommit(false);
@@ -60,7 +55,7 @@ public class VendaDAO {
                 + "VALUES (?, ?, ?, ?::forma_pagamento, ?)";
         try (PreparedStatement ps = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             if (venda.getCliente() == null) {
-                ps.setNull(1, java.sql.Types.INTEGER); // venda sem cliente identificado
+                ps.setNull(1, java.sql.Types.INTEGER);
             } else {
                 ps.setInt(1, venda.getCliente().getId());
             }
@@ -92,7 +87,6 @@ public class VendaDAO {
 
     private void inserirItensEBaixarEstoque(Connection conexao, Venda venda) throws SQLException {
         String inserir = "INSERT INTO item_bomboniere (id_venda, id_produto, quantidade, preco_unitario) VALUES (?, ?, ?, ?)";
-        // Só baixa se tiver estoque suficiente: se não tiver, nenhuma linha é alterada.
         String baixar = "UPDATE produto SET estoque = estoque - ? WHERE id_produto = ? AND estoque >= ?";
         try (PreparedStatement psItem = conexao.prepareStatement(inserir);
                 PreparedStatement psEstoque = conexao.prepareStatement(baixar)) {
@@ -112,10 +106,6 @@ public class VendaDAO {
         }
     }
 
-    /**
-     * Cancela a venda numa transação: libera as poltronas, devolve os produtos ao
-     * estoque e marca a venda como CANCELADA (o trigger registra a hora).
-     */
     public void cancelar(Venda venda) {
         try (Connection conexao = ConexaoBanco.obterConexao()) {
             conexao.setAutoCommit(false);
@@ -150,7 +140,6 @@ public class VendaDAO {
         }
     }
 
-    /** Todas as vendas, da mais recente para a mais antiga (sem os itens: veja carregarItens). */
     public List<Venda> listar() {
         List<Venda> vendas = new ArrayList<>();
         try (Connection conexao = ConexaoBanco.obterConexao();
@@ -177,7 +166,6 @@ public class VendaDAO {
         }
     }
 
-    /** Preenche a venda com os ingressos (e suas sessões) e os itens da bomboniere. */
     public void carregarItens(Venda venda) {
         String sqlIngressos = "SELECT i.id_ingresso, i.poltrona, i.tipo AS tipo_ingresso, i.preco AS preco_ingresso, " + SessaoDAO.COLUNAS
                 + " FROM ingresso i JOIN " + SessaoDAO.JUNCAO + " ON se.id_sessao = i.id_sessao"
@@ -215,41 +203,28 @@ public class VendaDAO {
         }
     }
 
-    // ---------- Relatórios: consultas sobre as views do banco (03_views.sql) ----------
-    // Cada linha volta como Object[] na ordem das colunas, pronta para uma JTable.
-
-    // O período vai de "inicio" a "fim" (os dois dias entram); as views têm uma linha por dia.
-
-    /** Título, ingressos, meias, faturamento. */
     public List<Object[]> faturamentoPorFilme(LocalDate inicio, LocalDate fim) {
         return consultarRelatorio("SELECT titulo, sum(ingressos), sum(meias), sum(faturamento) FROM vw_faturamento_filme "
                 + "WHERE dia BETWEEN ? AND ? GROUP BY titulo ORDER BY 4 DESC", "o faturamento por filme", inicio, fim);
     }
 
-    /** Produto, categoria, quantidade vendida, faturamento, estoque atual. */
     public List<Object[]> faturamentoBomboniere(LocalDate inicio, LocalDate fim) {
         return consultarRelatorio("SELECT nome, categoria::text, sum(quantidade), sum(faturamento), max(estoque_atual) "
                 + "FROM vw_faturamento_bomboniere WHERE dia BETWEEN ? AND ? GROUP BY nome, categoria ORDER BY 4 DESC",
                 "o faturamento da bomboniere", inicio, fim);
     }
 
-    /** Dia, quantidade de vendas, faturamento (do mais recente para o mais antigo). */
     public List<Object[]> faturamentoDiario(LocalDate inicio, LocalDate fim) {
         return consultarRelatorio("SELECT dia, vendas, faturamento FROM vw_faturamento_diario "
                 + "WHERE dia BETWEEN ? AND ? ORDER BY dia DESC", "o faturamento diário", inicio, fim);
     }
 
-    /** Quantidade e valor das vendas canceladas no período (pela data da venda). */
     public Object[] canceladas(LocalDate inicio, LocalDate fim) {
         return consultarRelatorio("SELECT count(*), COALESCE(sum(total), 0) FROM venda "
                 + "WHERE situacao = 'CANCELADA' AND data_hora::date BETWEEN ? AND ?", "as vendas canceladas", inicio, fim)
                 .get(0);
     }
 
-    /**
-     * Números do dia para a tela inicial: sessões que ainda vão começar hoje,
-     * ingressos vendidos hoje e faturamento de hoje (só vendas finalizadas).
-     */
     public Object[] resumoDeHoje() {
         String sql = "SELECT "
                 + "(SELECT count(*) FROM sessao WHERE data_hora::date = CURRENT_DATE AND data_hora > now()), "

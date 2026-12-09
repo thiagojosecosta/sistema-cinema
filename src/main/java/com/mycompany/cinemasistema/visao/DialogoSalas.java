@@ -23,7 +23,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
 
-/** Lista das salas com cadastro, edição e exclusão (aberta pela tela de sessões). */
 public class DialogoSalas extends JDialog {
 
     private final TelaPrincipal tela;
@@ -97,7 +96,6 @@ public class DialogoSalas extends JDialog {
         }
     }
 
-    /** Formulário de uma sala. */
     private static final class FormularioSala extends DialogoFormulario {
 
         private final JSpinner numero = new JSpinner(new SpinnerNumberModel(1, 1, 99, 1));

@@ -10,7 +10,6 @@ import javax.swing.JSpinner;
 import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 
-/** Formulário de produto da Bomboniere. */
 public class DialogoProduto extends DialogoFormulario {
 
     private final JTextField nome = new JTextField(26);

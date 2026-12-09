@@ -11,7 +11,6 @@ import java.awt.Insets;
 import javax.swing.UIManager;
 import javax.swing.border.Border;
 
-/** Linha fina de separação que acompanha o tema (claro/escuro). */
 public class BordaLinha implements Border {
 
     public enum Lado {

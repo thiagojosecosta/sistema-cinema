@@ -15,7 +15,6 @@ import java.util.Set;
 
 public class SessaoDAO {
 
-    /** Colunas da sessão, do filme e da sala: a sessão já vem com o filme e a sala montados. */
     static final String COLUNAS = "se.id_sessao, se.data_hora, se.preco, "
             + "f.id_filme, f.titulo, f.genero, f.duracao_minutos, f.classificacao, f.sinopse, f.situacao, "
             + "s.id_sala, s.numero, s.tipo, s.fileiras, s.poltronas_por_fileira";
@@ -50,12 +49,10 @@ public class SessaoDAO {
         }
     }
 
-    /** Todas as sessões, das mais novas para as mais antigas. */
     public List<Sessao> listar() {
         return consultar(SELECT + "ORDER BY se.data_hora DESC", "carregar as sessões");
     }
 
-    /** Sessões que ainda não começaram (as que podem vender ingresso), da mais próxima para a mais distante. */
     public List<Sessao> listarAbertas() {
         return consultar(SELECT + "WHERE se.data_hora > now() ORDER BY se.data_hora", "carregar as sessões à venda");
     }
@@ -72,7 +69,6 @@ public class SessaoDAO {
         }
     }
 
-    /** Poltronas já vendidas (ingressos cancelados não contam). Usa a função do banco fn_poltronas_ocupadas. */
     public Set<String> poltronasOcupadas(Sessao sessao) {
         String sql = "SELECT * FROM fn_poltronas_ocupadas(?)";
         Set<String> ocupadas = new LinkedHashSet<>();
@@ -125,7 +121,6 @@ public class SessaoDAO {
         ps.setBigDecimal(4, sessao.getPreco());
     }
 
-    /** O trigger trg_sessao_conflito avisa quando a sala já está ocupada nesse horário. */
     private RuntimeException traduzir(String acao, SQLException e) {
         if (ConexaoBanco.ERRO_TRIGGER.equals(e.getSQLState())) {
             return new RegraNegocioException(ConexaoBanco.mensagemTrigger(e) + ".");
@@ -133,7 +128,6 @@ public class SessaoDAO {
         return ConexaoBanco.falha(acao, e);
     }
 
-    /** Monta a sessão (com filme e sala) a partir de uma linha do SELECT (usado também pelo VendaDAO). */
     static Sessao montar(ResultSet rs) throws SQLException {
         Sessao sessao = new Sessao(FilmeDAO.montar(rs), SalaDAO.montar(rs),
                 rs.getTimestamp("data_hora").toLocalDateTime(), rs.getBigDecimal("preco"));

@@ -23,9 +23,6 @@ public class Filme {
         }
     }
 
-    /**
-     * Classificação indicativa do filme, com a idade mínima para assistir.
-     */
     public enum Classificacao {
 
         LIVRE("Livre", 0),

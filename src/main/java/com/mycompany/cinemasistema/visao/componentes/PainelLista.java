@@ -24,11 +24,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 
-/**
- * Molde comum das telas de lista (Livros, Usuários, Empréstimos), para que
- * todas funcionem do mesmo jeito: título e resumo no alto, ação principal à
- * direita, busca e filtros, tabela no meio e ações da linha selecionada embaixo.
- */
 public abstract class PainelLista<T> extends JPanel implements Painel {
 
     protected final TabelaPadrao<T> tabela;
@@ -83,7 +78,6 @@ public abstract class PainelLista<T> extends JPanel implements Painel {
         add(acoes, BorderLayout.SOUTH);
     }
 
-    /** O botão de destaque no canto superior direito (ex.: "+ Novo livro"). */
     protected void definirAcaoPrincipal(String texto, String dica) {
         botaoPrincipal = new JButton(texto);
         botaoPrincipal.setToolTipText(dica);
@@ -96,7 +90,6 @@ public abstract class PainelLista<T> extends JPanel implements Painel {
         this.acaoPrincipal = acao;
     }
 
-    /** Um botão que age sobre a linha selecionada; fica desligado quando não faz sentido. */
     protected Acao criarAcao(String texto, String dica, Predicate<T> habilitar) {
         JButton botao = new JButton(texto);
         botao.setToolTipText(dica);
@@ -116,7 +109,6 @@ public abstract class PainelLista<T> extends JPanel implements Painel {
         return acao;
     }
 
-    /** Um filtro extra ao lado da busca (ex.: uma lista "Em aberto / Todos"). */
     protected void adicionarFiltro(JComponent componente) {
         filtros.add(Box.createHorizontalStrut(12));
         filtros.add(componente);
@@ -135,7 +127,6 @@ public abstract class PainelLista<T> extends JPanel implements Painel {
         atualizarEstadoAcoes();
     }
 
-    /** Frase curta sobre os dados, mostrada abaixo do título (ex.: "3 livros · 2 disponíveis"). */
     protected abstract String resumir(List<T> dados);
 
     private void atualizarResumo() {

@@ -43,7 +43,6 @@ public class ProdutoDAO {
         }
     }
 
-    /** Produtos ativos, agrupados por categoria. */
     public List<Produto> listar() {
         String sql = "SELECT " + COLUNAS + " FROM produto p WHERE p.ativo ORDER BY p.categoria, p.nome";
         List<Produto> produtos = new ArrayList<>();
@@ -72,10 +71,6 @@ public class ProdutoDAO {
         }
     }
 
-    /**
-     * Remove o produto. Se ele já foi vendido, só sai do cardápio (fica inativo)
-     * para não apagar o histórico das vendas.
-     */
     public void excluir(Produto produto) {
         try (Connection conexao = ConexaoBanco.obterConexao()) {
             try (PreparedStatement ps = conexao.prepareStatement("DELETE FROM produto WHERE id_produto = ?")) {
@@ -110,7 +105,6 @@ public class ProdutoDAO {
         return ConexaoBanco.falha(acao, e);
     }
 
-    /** Monta o produto a partir de uma linha com as COLUNAS (usado também pelo VendaDAO). */
     static Produto montar(ResultSet rs) throws SQLException {
         Produto produto = new Produto(rs.getString("nome"), Produto.Categoria.valueOf(rs.getString("categoria")),
                 rs.getBigDecimal("preco"), rs.getInt("estoque"));

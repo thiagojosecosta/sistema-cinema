@@ -22,10 +22,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 
-/**
- * Relatórios do gerente, feitos sobre as views do banco (só vendas finalizadas entram).
- * O período (hoje, 7 dias, mês, tudo) vale para as tabelas e para o relatório emitido.
- */
 public class PainelRelatorios extends JPanel implements Painel {
 
     private final TelaPrincipal tela;
@@ -76,7 +72,7 @@ public class PainelRelatorios extends JPanel implements Painel {
         acoes.add(new JLabel("Período:"));
         acoes.add(periodo);
         acoes.add(emitir);
-        JPanel areaAcoes = new JPanel(new GridBagLayout()); // centraliza na altura do título
+        JPanel areaAcoes = new JPanel(new GridBagLayout());
         areaAcoes.add(acoes);
         JPanel cabecalho = new JPanel(new BorderLayout(16, 0));
         cabecalho.add(textos, BorderLayout.CENTER);
@@ -124,7 +120,6 @@ public class PainelRelatorios extends JPanel implements Painel {
                 + Formato.plural(dias.size(), "dia com vendas", "dias com vendas"));
     }
 
-    /** Monta o relatório do período com os mesmos dados das tabelas e abre a prévia para imprimir. */
     private void emitir() {
         tela.executar(() -> {
             VendaControle.Periodo escolhido = periodoEscolhido();
