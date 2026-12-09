@@ -34,7 +34,6 @@ import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
-import javax.swing.JToggleButton;
 import javax.swing.KeyStroke;
 
 /**
@@ -84,12 +83,12 @@ public class TelaLogin extends JDialog {
     }
 
     private JPanel criarFormulario() {
-        JToggleButton temaEscuro = new JToggleButton("Tema escuro", Tema.isEscuro());
+        JButton temaEscuro = new JButton(Tema.rotuloAlternar());
         temaEscuro.setToolTipText("Alternar entre tema claro e escuro (fica salvo para a próxima vez)");
         temaEscuro.setFocusable(false);
-        Tema.destacarQuandoLigado(temaEscuro);
         temaEscuro.addActionListener(e -> {
             Tema.alternar();
+            temaEscuro.setText(Tema.rotuloAlternar());
             erro.setForeground(Tema.cor(Tema.Tom.PERIGO));
         });
         JPanel topo = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));

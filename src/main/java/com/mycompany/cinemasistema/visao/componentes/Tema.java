@@ -53,6 +53,11 @@ public final class Tema {
         return escuro;
     }
 
+    /** Texto do botão de trocar o tema: diz para qual tema ele leva. */
+    public static String rotuloAlternar() {
+        return escuro ? "Tema claro" : "Tema escuro";
+    }
+
     private static void configurar() {
         FlatLaf.setGlobalExtraDefaults(Map.of("@accentColor", "#2563EB"));
         if (escuro) {
@@ -93,7 +98,7 @@ public final class Tema {
                 + "font: bold; margin: 6,14,6,14");
     }
 
-    /** Botão "Tema escuro": ligado (tema escuro), fica azul como o botão principal; desligado, é um botão comum. */
+    /** Botão de alternar (ex.: item do menu): ligado, fica azul como o botão principal; desligado, é um botão comum. */
     public static void destacarQuandoLigado(javax.swing.JToggleButton botao) {
         destacarQuandoLigado(botao, "");
     }

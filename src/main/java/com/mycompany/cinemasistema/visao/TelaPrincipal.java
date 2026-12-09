@@ -172,11 +172,11 @@ public class TelaPrincipal extends JFrame {
         JButton atualizar = new JButton("Atualizar dados");
         atualizar.setToolTipText("Buscar os dados de novo no banco (F5)");
         atualizar.addActionListener(e -> atualizarComAviso());
-        JToggleButton temaEscuro = new JToggleButton("Tema escuro", Tema.isEscuro());
+        JButton temaEscuro = new JButton(Tema.rotuloAlternar());
         temaEscuro.setToolTipText("Alternar entre tema claro e escuro");
-        Tema.destacarQuandoLigado(temaEscuro);
         temaEscuro.addActionListener(e -> {
             Tema.alternar();
+            temaEscuro.setText(Tema.rotuloAlternar());
             atualizarTudo();
         });
         JButton sair = new JButton("Sair");
@@ -237,7 +237,7 @@ public class TelaPrincipal extends JFrame {
                 () -> mostrar(chave));
     }
 
-    /** Item do menu: botão com moldura; o da tela aberta fica azul (mesmo padrão do "Tema escuro" ligado). */
+    /** Item do menu: botão com moldura; o da tela aberta fica azul. */
     private static void estiloMenu(JToggleButton botao) {
         Tema.destacarQuandoLigado(botao, "margin: 8,12,8,12; font: +1");
         botao.setHorizontalAlignment(SwingConstants.LEFT);
